@@ -1,7 +1,7 @@
 schema_version: forprint_library_standard_v0_1
 id: feature_states_v0_1
 title_uk: Стани функції - неактивне замість прихованого
-status: draft_for_review
+status: accepted  # the analyst's PASS 2026-11-29 18:45 (front 24, item 3); in main by the caretaker
 owner_module: forprint_library
 applies_to: every module with a screen, a bot answer or a page - the console, the calculator, the bot, the register, the website, the workshop helper
 basis:
