@@ -1,0 +1,80 @@
+schema_version: forprint_library_house_materials_v0_1
+title_uk: Наші матеріали - папір і плівки для ламінації (канонічні сутності, без цін)
+status: working_v0
+revision: r1
+authority: CANONICAL_ENTITIES_OF_THE_LIBRARY - what we buy and use (K97, K75); grants nothing; prices come from 1C or the supplier, never invented
+prepared_on: '2026-11-29'
+prepared_by: Claude Code (forprint-ai@s01), the library line (BP-Keeper) - the analyst's front 33, task 2
+basis:
+  - K344 (the owner 2026-11-29 22:57 - the paper palette, ~90 % matt, offset and coated, 100-400 g/m2, all in work)
+  - K345 (the lamination films - gloss, matt, soft-touch; 320 mm mostly, 330 rarely; rolls 1000 m or smaller; 25 or 27 microns; not counted yet)
+  - K97 (the library owns the canonical entities with revisions and statuses), K340 (the library knows WHAT)
+id_rule: PAP-NNNN and FLM-NNNN are assigned once and never reused; a contract refers to them only as library_ref (K340)
+statuses:
+  in_use: the owner named it as used in work
+  in_use_rarely: used, but much less often
+price_rule: >-
+  No price here. The purchase price comes from 1C (the accounting line, K114) or the supplier's invoice; the intake is
+  automatic from an electronic or scanned invoice later (K345, horizon). sborka_price_ref points at the nearest line of
+  the sborka price list in calculator_v0 as a reference only - it is not our price.
+paper:
+  - id: PAP-0001
+    name_uk: Крейдований матовий
+    kind: coated
+    finish: matt
+    status: in_use
+    share_note: про ~90 % паперу - матовий (K344)
+    densities_gsm: [100, 130, 150, 170, 200, 250, 300, 350, 400]
+    densities_note: ПРИПУЩЕННЯ - власник назвав щільності для всієї палітри; яка щільність є в якому виді - уточнити
+    sborka_price_ref: {130: MAT-0003, 150: MAT-0004, 170: MAT-0005, 200: MAT-0006, 250: MAT-0007, 300: MAT-0008, 350: MAT-0009}
+  - id: PAP-0002
+    name_uk: Крейдований глянцевий
+    kind: coated
+    finish: gloss
+    status: in_use
+    share_note: решта близько 10 % - глянцевий (K344)
+    densities_gsm: [100, 130, 150, 170, 200, 250, 300, 350, 400]
+    densities_note: ПРИПУЩЕННЯ - як у PAP-0001
+    sborka_price_ref: {130: MAT-0050, 150: MAT-0051, 170: MAT-0052, 200: MAT-0053, 250: MAT-0054, 300: MAT-0055, 350: MAT-0056}
+  - id: PAP-0003
+    name_uk: Офсетний
+    kind: uncoated
+    finish: uncoated
+    status: in_use
+    densities_gsm: [100, 130, 150, 170, 200, 250, 300, 350, 400]
+    densities_note: ПРИПУЩЕННЯ - для офсетного найвірогідніше нижні щільності; уточнити
+    sborka_price_ref: {100: MAT-0011, 150: MAT-0013, 170: MAT-0014, 250: MAT-0015}
+lamination_films:
+  - id: FLM-0001
+    name_uk: Глянцева плівка для ламінації
+    finish: gloss
+    status: in_use
+    counted: false
+    widths_mm: {main: 320, rare: [330]}
+    thickness_um: [25, 27]
+    roll_lengths_m: [1000, 200, 100]
+    supply_note: беремо ту, що є в підрядника-постачальника; менший рулон - за наявністю й коштами (K345)
+    sborka_price_ref: [COT-0001, COT-0002]
+  - id: FLM-0002
+    name_uk: Матова плівка для ламінації
+    finish: matt
+    status: in_use
+    counted: false
+    widths_mm: {main: 320, rare: [330]}
+    thickness_um: [25, 27]
+    roll_lengths_m: [1000, 200, 100]
+    supply_note: як FLM-0001
+    sborka_price_ref: [COT-0003, COT-0004]
+  - id: FLM-0003
+    name_uk: Софт-тач (велюр) плівка для ламінації
+    finish: soft_touch
+    status: in_use
+    counted: false
+    widths_mm: {main: 320, rare: [330]}
+    thickness_um: [25, 27]
+    roll_lengths_m: [1000, 200, 100]
+    supply_note: як FLM-0001
+    sborka_price_ref: [COT-0007, COT-0008]
+notes:
+  - 'нові матеріали не обліковуються зараз - номенклатуру треба завести (K345); бракує характеристик - сайт постачальника або бот збирає (горизонт)'
+  - 'у прайсі sborka є «AntiScuff» (COT-0005, COT-0006) - стійка до подряпин плівка, про яку питав власник (побічний пошук, розділ 42); у нас її немає'
