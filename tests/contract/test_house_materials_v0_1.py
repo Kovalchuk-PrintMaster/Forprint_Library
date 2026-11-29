@@ -14,7 +14,8 @@ HOUSE_FILE = ROOT / "catalog/house/materials_v0_1.yaml"
 SBORKA_FILE = ROOT / "catalog/calculator_v0/calculator_price_lists_v0_1.yaml"
 HOUSE = yaml.safe_load(HOUSE_FILE.read_text(encoding="utf-8"))
 SBORKA = yaml.safe_load(SBORKA_FILE.read_text(encoding="utf-8"))
-DENSITIES = [100, 130, 150, 170, 200, 250, 300, 350, 400]
+# the owner 30.11 00:44 (section 45): the same densities for coated and offset
+DENSITIES = [100, 120, 130, 150, 170, 200, 250, 300, 350, 400, 450]
 
 
 def test_ids_are_unique_and_follow_the_rule() -> None:
