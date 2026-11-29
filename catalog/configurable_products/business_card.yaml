@@ -14,6 +14,7 @@ aliases:
   - business card
 compatibility_aliases:
   - product:business_cards
+one_c_aliases: {source: 'forprint_accounting_registry_service, materials_map.json', copied_at: null, items: []}  # K350: per variant (BCV-...), copied from accounting
 product_family_ref:
   catalog: product_families
   id: business_card

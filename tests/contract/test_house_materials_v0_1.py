@@ -43,3 +43,15 @@ def test_no_price_is_invented_and_every_reference_exists() -> None:
         assert set(paper["sborka_price_ref"]) <= set(paper["densities_gsm"])
     for film in HOUSE["lamination_films"]:
         assert set(film["sborka_price_ref"]) <= cots
+
+
+def test_every_material_shows_its_1c_aliases_copied_from_accounting() -> None:
+    # K350 with the analyst's remarks of 2026-11-30 01:40:
+    # a list per density, accounting is the source of truth
+    for item in HOUSE["paper"] + HOUSE["lamination_films"]:
+        aliases = item["one_c_aliases"]
+        assert aliases["source"] == "forprint_accounting_registry_service, materials_map.json"
+        for alias in aliases["items"]:
+            assert isinstance(alias["one_c_key"], str) and len(alias["stands_for"]) == 1
+            if "density_gsm" in alias["stands_for"]:
+                assert alias["stands_for"]["density_gsm"] in item.get("densities_gsm", [])

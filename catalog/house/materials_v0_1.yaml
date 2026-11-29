@@ -13,12 +13,19 @@ id_rule: PAP-NNNN and FLM-NNNN are assigned once and never reused; a contract re
 statuses:
   in_use: the owner named it as used in work
   in_use_rarely: used, but much less often
+one_c_aliases_rule: >-
+  K350 - every material carries one_c_aliases, the list of allowed 1C substitutes, each standing for one density (1C keeps
+  a separate position per density). The source of truth is the accounting line (materials_map.json, the table of
+  correspondences with the owner); the library shows a copy taken by its caretaker, with the accounting commit in
+  copied_at; accounting never writes here (K92, K340). The 1C nomenclature is not extended. Until the table exists the
+  list is empty.
 price_rule: >-
   No price here. The purchase price comes from 1C (the accounting line, K114) or the supplier's invoice; the intake is
   automatic from an electronic or scanned invoice later (K345, horizon). sborka_price_ref points at the nearest line of
   the sborka price list in calculator_v0 as a reference only - it is not our price.
 paper:
   - id: PAP-0001
+    one_c_aliases: {source: 'forprint_accounting_registry_service, materials_map.json', copied_at: null, items: []}
     name_uk: Крейдований матовий
     kind: coated
     finish: matt
@@ -28,6 +35,7 @@ paper:
     densities_note: 'власник 30.11 00:44 (розділ 45): щільності крейдованого й офсетного однакові; 450 г - інколи'
     sborka_price_ref: {130: MAT-0003, 150: MAT-0004, 170: MAT-0005, 200: MAT-0006, 250: MAT-0007, 300: MAT-0008, 350: MAT-0009}
   - id: PAP-0002
+    one_c_aliases: {source: 'forprint_accounting_registry_service, materials_map.json', copied_at: null, items: []}
     name_uk: Крейдований глянцевий
     kind: coated
     finish: gloss
@@ -37,6 +45,7 @@ paper:
     densities_note: 'власник 30.11 00:44 (розділ 45): щільності крейдованого й офсетного однакові; 450 г - інколи'
     sborka_price_ref: {130: MAT-0050, 150: MAT-0051, 170: MAT-0052, 200: MAT-0053, 250: MAT-0054, 300: MAT-0055, 350: MAT-0056}
   - id: PAP-0003
+    one_c_aliases: {source: 'forprint_accounting_registry_service, materials_map.json', copied_at: null, items: []}
     name_uk: Офсетний
     kind: uncoated
     finish: uncoated
@@ -46,6 +55,7 @@ paper:
     sborka_price_ref: {100: MAT-0011, 150: MAT-0013, 170: MAT-0014, 250: MAT-0015}
 lamination_films:
   - id: FLM-0001
+    one_c_aliases: {source: 'forprint_accounting_registry_service, materials_map.json', copied_at: null, items: []}
     name_uk: Глянцева плівка для ламінації
     finish: gloss
     status: in_use
@@ -56,6 +66,7 @@ lamination_films:
     supply_note: беремо ту, що є в підрядника-постачальника; менший рулон - за наявністю й коштами (K345)
     sborka_price_ref: [COT-0001, COT-0002]
   - id: FLM-0002
+    one_c_aliases: {source: 'forprint_accounting_registry_service, materials_map.json', copied_at: null, items: []}
     name_uk: Матова плівка для ламінації
     finish: matt
     status: in_use
@@ -66,6 +77,7 @@ lamination_films:
     supply_note: як FLM-0001
     sborka_price_ref: [COT-0003, COT-0004]
   - id: FLM-0003
+    one_c_aliases: {source: 'forprint_accounting_registry_service, materials_map.json', copied_at: null, items: []}
     name_uk: Софт-тач (велюр) плівка для ламінації
     finish: soft_touch
     status: in_use

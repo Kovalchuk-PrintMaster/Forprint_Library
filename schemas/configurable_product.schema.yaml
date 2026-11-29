@@ -89,4 +89,39 @@ properties:
   boundary_notes:
     type: object
     additionalProperties: true
+  one_c_aliases:
+    description: >-
+      K350 - the allowed 1C substitutes of this item, a list: 1C keeps a separate position per density or per variant, so
+      every substitute names what it stands for. The source of truth is the accounting line (its materials_map.json, the
+      table of correspondences made with the owner); the library only shows a copy taken by its caretaker - accounting
+      never writes here (K92), the link with 1C stays in accounting (K340). The 1C nomenclature is not extended.
+    type: object
+    required: [source, items]
+    properties:
+      source:
+        const: forprint_accounting_registry_service, materials_map.json
+      copied_at:
+        type: [string, "null"]
+        description: the accounting commit the copy was taken from; null while the list is empty
+      items:
+        type: array
+        items:
+          type: object
+          required: [one_c_key, stands_for]
+          properties:
+            one_c_key:
+              type: string
+            stands_for:
+              type: object
+              description: exactly one of density_gsm (a material) or variant (a ready variant of a product)
+              minProperties: 1
+              maxProperties: 1
+              properties:
+                density_gsm: {type: integer}
+                variant: {type: string}
+              additionalProperties: false
+            note:
+              type: string
+          additionalProperties: false
+    additionalProperties: false
 additionalProperties: true
