@@ -1,0 +1,11 @@
+schema_version: forprint_module_toolbox_v0_1_draft
+module: forprint_library
+status: active
+authority: module_record_not_release_or_execution_authority
+updated_at: "2026-11-29"
+purpose: >-
+  Every tool the library module installs (K122); the analyst's "так" of 2026-11-29 02:07 - one line per module.
+  Tools live in the module's runtime folder (/srv/software_development/forprint-runtime/forprint_library/), never in git.
+tools:
+  - {id: module_venv, what: 'the module venv - the package with jsonschema and its dev extra (pytest, ruff) from pyproject.toml', version: 'Python 3.11.2', where: '<runtime>/venv/', why: 'the module checks (make test, make lint, make check) without the root checkout', license: 'per package (all permissive)', replacement: 'none - rebuilt from pyproject.toml', status: in_use}
+needs_root: []
