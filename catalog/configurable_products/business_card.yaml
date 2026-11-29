@@ -14,6 +14,10 @@ aliases:
   - business card
 compatibility_aliases:
   - product:business_cards
+one_c_alias:
+  key: null
+  filled_by: forprint_accounting_registry_service
+  note: K350 - the 1C substitute; accounting fills it from the table of correspondences with the owner
 product_family_ref:
   catalog: product_families
   id: business_card

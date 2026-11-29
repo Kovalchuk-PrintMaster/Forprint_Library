@@ -42,3 +42,11 @@ def test_no_price_is_invented_and_every_reference_exists() -> None:
         assert set(paper["sborka_price_ref"]) <= set(paper["densities_gsm"])
     for film in HOUSE["lamination_films"]:
         assert set(film["sborka_price_ref"]) <= cots
+
+
+def test_every_material_has_its_1c_alias_filled_by_accounting() -> None:
+    # K350: the field lives in the library, accounting fills the key (the boundary K340)
+    for item in HOUSE["paper"] + HOUSE["lamination_films"]:
+        alias = item["one_c_alias"]
+        assert alias["filled_by"] == "forprint_accounting_registry_service"
+        assert alias["key"] is None or isinstance(alias["key"], str)

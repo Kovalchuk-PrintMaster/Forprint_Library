@@ -89,4 +89,19 @@ properties:
   boundary_notes:
     type: object
     additionalProperties: true
+  one_c_alias:
+    description: >-
+      K350 - the allowed 1C substitute of this item. The library keeps the field (what it is); the accounting line fills
+      the key from its table of correspondences and keeps the link with 1C (K340). The 1C nomenclature is not extended.
+    type: object
+    required: [key, filled_by]
+    properties:
+      key:
+        type: [string, "null"]
+        description: the 1C nomenclature key of the substitute; null until accounting picks it with the owner
+      filled_by:
+        const: forprint_accounting_registry_service
+      note:
+        type: string
+    additionalProperties: false
 additionalProperties: true
