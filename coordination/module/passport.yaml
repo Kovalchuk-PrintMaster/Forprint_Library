@@ -1,0 +1,112 @@
+# The library passport (schema forprint_module_passport_v0_2 of Blueprint; the analyst's front 50, 2026-11-30).
+# Written by the library's assistant (the Blueprint caretaker's line, K222). The roadmap states are read by the page
+# generator from Blueprint's portfolio model.
+schema_version: forprint_module_passport_v0_2
+module_id: forprint_library
+name_uk: Бібліотека — канонічні сутності й спільні стандарти
+language: uk
+updated_on: '2026-11-30'
+goal:
+  text_uk: >-
+    Одне джерело правди про те, «що» є в друкарні: матеріали, операції, продукти й варіанти, бланк замовлення,
+    канонічні сутності з ревізіями й статусами, конструктор продуктів, спільні стандарти й формати обміну. Інші модулі
+    беруть звідси копію з комітом і не тримають своїх довідників. «Як передати» — реєстр контрактів, зв'язок з 1С —
+    облік.
+  basis: agreed
+  sources: [K97, K75, K109, K222, K340]
+roadmap:
+  source: blueprint:coordination/roadmaps/direction/portfolio_model_roadmaps_v0_1.yaml
+  module_id: forprint_library
+functions:
+  - id: LIB-CALCULATOR-DATA
+    name_uk: Дані калькулятора — прайси, геометрія аркуша, обладнання, готові варіанти, політики
+    state: active
+    reason_uk: калькулятор бере копію з хешами й комітом бібліотеки (provenance)
+    basis: agreed
+    sources: [K97, K222, 'module:catalog/calculator_v0/provenance.yaml']
+  - id: LIB-HOUSE-MATERIALS
+    name_uk: Наші матеріали й обладнання — папір, плівки ламінації, робочі назви обладнання
+    state: active
+    reason_uk: сутності зі статусами, без цін; щільності 100…450 г для крейдованого й офсетного
+    basis: agreed
+    sources: [K344, K345, K347, K356, 'module:catalog/house/materials_v0_1.yaml']
+  - id: LIB-BUSINESS-CARD
+    name_uk: Конфігурований продукт «візитки» з варіантами
+    state: active
+    reason_uk: перший продукт старту
+    basis: agreed
+    sources: [K123, 'module:catalog/configurable_products/business_card.yaml']
+  - id: LIB-FEATURE-STATES
+    name_uk: Стандарт станів функції «неактивне замість прихованого»
+    state: active
+    reason_uk: прийнято аналітикинею 29.11; діє для кожного модуля з екраном або відповіддю
+    basis: agreed
+    sources: [K268, K75, 'module:catalog/standards/feature_states_v0_1.yaml']
+  - id: LIB-SYNTHETIC-OPERATIONS
+    name_uk: Синтетичні операції з нотаток (OPS-0012…0014)
+    state: pilot
+    reason_uk: позначені СИНТЕТИКА; калькулятор рахує їх як «не робочу ціну»
+    basis: synthetic
+    sources: [K73]
+  - id: LIB-1C-ALIAS
+    name_uk: Поле «замінник у 1С» для матеріалів і продуктів
+    state: in_development
+    reason_uk: схема на рев'ю; списки порожні, доки облік із власником не складе таблицю відповідностей
+    basis: agreed
+    sources: [K340, K115]
+  - id: LIB-ORDER-FORM
+    name_uk: Бланк замовлення з ревізіями — шлюз перевіряє кожен пакет за ним
+    state: planned
+    reason_uk: крок дорожньої карти бібліотеки; потрібен боту для розмови полями бланка
+    basis: agreed
+    sources: [K109]
+  - id: LIB-CONTRACTS-MOVE
+    name_uk: Моделі контрактів і заготовки contracts/placeholders — до реєстру контрактів
+    state: planned
+    reason_uk: порушення межі «бібліотека — що, реєстр контрактів — як передати»; переносимо окремим кроком
+    basis: agreed
+    sources: [K340, 'blueprint:coordination/roadmaps/direction/library_contract_registry_boundary_check_v0_1.md']
+behaviour:
+  - id: LIB-B-NEW-REVISION
+    situation_uk: Змінилися дані (ціна, матеріал, варіант)
+    response_uk: Нова ревізія в бібліотеці; модулі беруть її копію з комітом і хешами, стара ревізія лишається для історії
+    basis: agreed
+    sources: [K97]
+  - id: LIB-B-COMMON-STANDARD
+    situation_uk: Двом модулям потрібне те саме правило або формат
+    response_uk: Стандарт записується в бібліотеці через гілку на рев'ю (схоже на контракт), модулі на нього посилаються
+    basis: agreed
+    sources: [K75, K93]
+  - id: LIB-B-SYNTHETIC
+    situation_uk: Дані ще не погоджені (нотатки, прочитання слів)
+    response_uk: Запис позначається СИНТЕТИКА; модулі не показують його клієнтам як робочий
+    basis: agreed
+    sources: [K73]
+works_with:
+  - module_id: calculator_engine
+    what_uk: калькулятор рахує з даних бібліотеки
+    basis: agreed
+    sources: [K222, K97]
+  - module_id: forprint_contract_registry
+    what_uk: сутність у контракті — лише посилання library_ref; «як передати» — там
+    basis: agreed
+    sources: [K340]
+  - module_id: forprint_accounting_registry_service
+    what_uk: зв'язок із ключами 1С тримає облік; бібліотека показує копію таблиці замінників
+    basis: agreed
+    sources: [K340, K115]
+  - module_id: forprint_integration_gateway
+    what_uk: шлюз перевіряє кожен пакет за бланком бібліотеки
+    basis: agreed
+    sources: [K109]
+degradation:
+  - id: LIB-D-UNAVAILABLE
+    condition_uk: Бібліотека недоступна для модулів
+    response_uk: Модулі працюють зі своєю останньою копією (з комітом бібліотеки); нових даних немає, доки бібліотека не повернеться
+    basis: agreed
+    sources: [K97]
+  - id: LIB-D-CHECK-RED
+    condition_uk: Перевірка бібліотеки червона
+    response_uk: Нова ревізія не переходить у main бібліотеки; модулі лишаються на попередній
+    basis: agreed
+    sources: [K93]
