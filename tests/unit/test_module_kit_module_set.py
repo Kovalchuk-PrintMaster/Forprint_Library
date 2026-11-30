@@ -1,0 +1,187 @@
+"""The shared one module kit script on a SYNTHETIC module: the module's own settings, derived
+states, ready steps, the checks, the pack (the accounting module's tests, made module-neutral)."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+import pytest
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "module_kit"))
+import module_set as ms  # noqa: E402
+
+ROADMAP_PATH = "coordination/roadmap/synthetic_roadmap_v0_1.yaml"
+CONFIG = {
+    "module": "synthetic_module",
+    "roadmap": ROADMAP_PATH,
+    "title_uk": "Стан синтетичного модуля",
+    "pack_purpose": "onboarding an assistant to the synthetic module",
+    "boundaries": {"synthetic_only": True},
+}
+ROADMAP = {
+    "can_at_the_end": [{"id": "G1", "result_uk": "мета", "basis": "погоджено", "source": "K1"}],
+    "steps": [
+        {
+            "id": "A",
+            "title_uk": "а",
+            "phase": "Ф0",
+            "basis": "roadmap",
+            "goal_refs": ["G1"],
+            "temperature": 4.5,
+        },
+        {
+            "id": "B",
+            "title_uk": "б",
+            "phase": "Ф1",
+            "basis": "рішення",
+            "goal_refs": ["G1"],
+            "temperature": 4.2,
+            "depends_on": ["A"],
+        },
+        {
+            "id": "C",
+            "title_uk": "в",
+            "phase": "Ф2",
+            "basis": "СИНТЕТИКА",
+            "goal_refs": ["G1"],
+            "temperature": 2.0,
+            "depends_on": ["GATE-OUTSIDE"],
+        },
+    ],
+}
+
+
+def event(step: str, to: str) -> str:
+    return json.dumps({"at": "2026-11-27T10:00:00+02:00", "step": step, "to": to}) + "\n"
+
+
+def _git(root: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True
+    )
+
+
+def repo(tmp_path: Path, config: dict[str, object] | None = None) -> Path:
+    root = tmp_path / "module"
+    (root / ms.CONFIG).parent.mkdir(parents=True, exist_ok=True)
+    (root / ms.CONFIG).write_text(
+        yaml.safe_dump(config or CONFIG, allow_unicode=True), encoding="utf-8"
+    )
+    for path in ms.REQUIRED_FIXED:
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text("x\n", encoding="utf-8")
+    (root / ROADMAP_PATH).parent.mkdir(parents=True, exist_ok=True)
+    (root / ROADMAP_PATH).write_text(yaml.safe_dump(ROADMAP, allow_unicode=True), encoding="utf-8")
+    (root / ms.JOURNAL).write_text(
+        event("A", "active") + event("B", "planned") + event("C", "planned")
+    )
+    (root / ms.RISKS_DEFAULT).write_text(
+        "entries: [{id: ATD-1, status: OPEN, risk: high}]\n", encoding="utf-8"
+    )
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    _git(root, "add", "-A")
+    for path, text in ms.generated(root).items():
+        (root / path).write_text(text, encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "s")
+    return root
+
+
+def test_states_ready_and_the_status_come_from_the_module_settings(tmp_path: Path) -> None:
+    root = repo(tmp_path)
+    states = ms.derive_states(ROADMAP, ms.load_journal(root))
+    assert states == {"A": "active", "B": "planned", "C": "planned"}
+    waits = ms.readiness(ROADMAP, states)
+    assert waits == {"A": [], "B": ["A (active)"], "C": ["GATE-OUTSIDE (outside the module)"]}
+    status, text = ms.build_status(root)
+    assert status["module_name"] == "synthetic_module"
+    assert status["roadmap"] == ROADMAP_PATH
+    assert status["boundaries"] == {"synthetic_only": True}
+    assert status["hottest_ready_step"] == "A" and status["open_high_risks"] == ["ATD-1"]
+    assert text.startswith("# Стан синтетичного модуля (згенеровано, не правити руками)")
+    assert ms.build_index(root)["module"] == ms.build_graph(root)["module"] == "synthetic_module"
+    assert ms.problems(root) == []
+    with (root / ms.JOURNAL).open("a") as h:
+        h.write(event("A", "done"))
+    assert ms.readiness(ROADMAP, ms.derive_states(ROADMAP, ms.load_journal(root)))["B"] == []
+    assert any("not the fresh build" in p for p in ms.problems(root))  # the status must be rebuilt
+
+
+def test_the_checks_catch_written_state_bad_temperature_and_a_rewritten_journal(
+    tmp_path: Path,
+) -> None:
+    root = repo(tmp_path)
+    bad = yaml.safe_load(yaml.safe_dump(ROADMAP))
+    bad["steps"][0]["state"] = "done"
+    bad["steps"][1]["temperature"] = 6
+    bad["steps"][2]["goal_refs"] = ["G9"]
+    (root / ROADMAP_PATH).write_text(yaml.safe_dump(bad, allow_unicode=True), encoding="utf-8")
+    found = ms.problems(root)
+    assert any("state is derived" in p for p in found)
+    assert any("temperature 6" in p for p in found)
+    assert any("unknown goal G9" in p for p in found)
+    root2 = repo(tmp_path / "second")
+    (root2 / ms.JOURNAL).write_text(
+        event("A", "done") + event("B", "planned") + event("C", "planned")
+    )
+    assert any("append only" in p for p in ms.problems(root2))
+    (root2 / "forprint_module_manifest.yaml").write_text("x\n")
+    assert any("must not exist" in p for p in ms.problems(root2))
+
+
+def test_missing_or_broken_settings_fail_closed(tmp_path: Path) -> None:
+    root = repo(tmp_path)
+    (root / ms.CONFIG).unlink()
+    assert ms.problems(root) == [f"missing {ms.CONFIG}"]
+    for broken, expected in (
+        ("- a list\n", "not a mapping"),
+        (yaml.safe_dump({**CONFIG, "title_uk": ""}), "no title_uk"),
+        (yaml.safe_dump({**CONFIG, "boundaries": ["x"]}), "boundaries is not a mapping"),
+        (yaml.safe_dump({**CONFIG, "index_roots": "app/"}), "index_roots is not a list"),
+    ):
+        (root / ms.CONFIG).write_text(broken, encoding="utf-8")
+        found = ms.problems(root)
+        assert len(found) == 1 and expected in found[0], found
+    (root / ms.CONFIG).write_text(
+        yaml.safe_dump({**CONFIG, "roadmap": "coordination/roadmap/none.yaml"}), encoding="utf-8"
+    )
+    assert "missing coordination/roadmap/none.yaml" in ms.problems(root)
+
+
+def test_index_roots_and_risks_are_the_module_s_own(tmp_path: Path) -> None:
+    config = {**CONFIG, "index_roots": ["docs/"], "risks": "coordination/status/risks.yaml"}
+    root = repo(tmp_path, config)
+    (root / "docs").mkdir()
+    (root / "docs/note.md").write_text("# Нотатка\n", encoding="utf-8")
+    (root / "coordination/status/risks.yaml").write_text(
+        "entries: [{id: ATD-9, status: OPEN, risk: high}]\n", encoding="utf-8"
+    )
+    _git(root, "add", "-A")
+    items = ms.build_index(root)["items"]
+    assert items == [{"path": "docs/note.md", "kind": "docs", "purpose": "Нотатка"}]
+    assert ms.build_status(root)[0]["open_high_risks"] == ["ATD-9"]
+
+
+def test_the_pack_is_deterministic_and_carries_the_settings(tmp_path: Path) -> None:
+    root = repo(tmp_path)
+    first = ms.pack(root, tmp_path / "out1")
+    second = ms.pack(root, tmp_path / "out2")
+    assert first.read_bytes() == second.read_bytes()
+    assert first.name.startswith("synthetic_module_MODULE_ONBOARD_")
+    with zipfile.ZipFile(first) as archive:
+        manifest = json.loads(archive.read("PACKAGE_MANIFEST.json"))
+        names = set(archive.namelist())
+    assert manifest["purpose"] == CONFIG["pack_purpose"]
+    assert {ms.CONFIG, ROADMAP_PATH, ms.RISKS_DEFAULT} <= names
+
+
+@pytest.mark.parametrize("command", ["build", "check"])
+def test_the_command_line_takes_a_module_root(tmp_path: Path, command: str) -> None:
+    root = repo(tmp_path)
+    assert ms.main([command, "--root", str(root)]) == 0
+    assert ms.main([command, "--root"]) == 2
