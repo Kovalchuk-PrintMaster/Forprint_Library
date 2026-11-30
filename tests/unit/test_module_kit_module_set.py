@@ -234,3 +234,43 @@ def test_the_copy_against_the_library_main(tmp_path: Path, monkeypatch: pytest.M
     monkeypatch.setenv("FORPRINT_LIBRARY_MIRROR", str(newer))
     found, note = ms.library_comparison(root)
     assert note == "" and "is stale" in found[0]
+
+
+def test_the_third_basis_word_passes_and_an_unknown_one_fails(tmp_path: Path) -> None:
+    """Rule 6 of section 11.1 (the analyst 2026-12-01 00:50): ТИМЧАСОВО НЕ ЗАКРИТО (K87) is a
+    basis word."""
+    root = repo(tmp_path)
+    roadmap = yaml.safe_load((root / ROADMAP_PATH).read_text(encoding="utf-8"))
+    roadmap["steps"][2]["basis"] = "ТИМЧАСОВО НЕ ЗАКРИТО"
+    (root / ROADMAP_PATH).write_text(yaml.safe_dump(roadmap, allow_unicode=True), encoding="utf-8")
+    for path, text in ms.generated(root).items():
+        (root / path).write_text(text, encoding="utf-8")
+    assert not [p for p in ms.problems(root) if "basis" in p]
+    roadmap["steps"][2]["basis"] = "можливо"
+    (root / ROADMAP_PATH).write_text(yaml.safe_dump(roadmap, allow_unicode=True), encoding="utf-8")
+    assert "step C: basis 'можливо'" in ms.problems(root)
+
+
+def test_every_git_call_carries_the_kit_flags(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The analyst 2026-12-01 00:50: no lazy fetch, no replace objects, no system config, no
+    fsmonitor, no transport - in every git call of the kit (a module, the library mirror,
+    Blueprint)."""
+    root = repo(tmp_path)
+    calls: list[tuple[list[str], dict[str, str]]] = []
+    real = subprocess.run
+
+    def spy(argv, *args, **kwargs):  # type: ignore[no-untyped-def]
+        if argv and argv[0] == "git":
+            calls.append((list(argv), dict(kwargs.get("env") or {})))
+        return real(argv, *args, **kwargs)
+
+    monkeypatch.setattr(ms.subprocess, "run", spy)
+    ms.problems(root)
+    ms.handoff_check(root)
+    assert calls
+    for argv, env in calls:
+        assert argv[1:5] == ["-c", "core.fsmonitor=false", "-c", "protocol.allow=never"], argv
+        for key in ("GIT_NO_LAZY_FETCH", "GIT_NO_REPLACE_OBJECTS", "GIT_CONFIG_NOSYSTEM"):
+            assert env.get(key) == "1", (argv, key)

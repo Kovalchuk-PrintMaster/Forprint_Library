@@ -67,7 +67,8 @@ FORBIDDEN = ("forprint_module_manifest.yaml",)  # the manifest lives only in coo
 STATES = ("done", "active", "planned", "proposed", "deferred", "stub")
 TAKEABLE = ("planned", "proposed", "active")
 PHASES = ("зроблено", "Ф0", "Ф1", "Ф2", "Ф3")
-BASES = ("roadmap", "погоджено", "рішення", "СИНТЕТИКА")
+# rule 6 of section 11.1 of the new module protocol (K73, K87)
+BASES = ("roadmap", "погоджено", "рішення", "СИНТЕТИКА", "ТИМЧАСОВО НЕ ЗАКРИТО")
 STEP_REQUIRED = ("id", "title_uk", "phase", "basis", "goal_refs", "temperature")
 STEP_FORBIDDEN = ("state", "ready", "status")
 GOAL_REQUIRED = ("id", "result_uk", "basis", "source")
@@ -117,6 +118,26 @@ BLUEPRINT_ROUTES = (
     "coordination/bootstrap/START_HERE.md",
     "coordination/standards/governance/new_module_bootstrap_protocol_v0_1.md",
 )
+
+
+# Every git call of the kit (the analyst 2026-12-01 00:50): it reads a module's or the library
+# mirror's repository, so nothing of that repository or the system may steer it - no lazy fetch,
+# no replace objects, no system config, no fsmonitor, no transport.
+GIT_ENV = {"GIT_NO_LAZY_FETCH": "1", "GIT_NO_REPLACE_OBJECTS": "1", "GIT_CONFIG_NOSYSTEM": "1"}
+GIT_FLAGS = ("-c", "core.fsmonitor=false", "-c", "protocol.allow=never")
+
+
+def git_run(
+    where: Path, *args: str, text: bool = True, check: bool = False
+) -> subprocess.CompletedProcess:
+    """git -C <where> <args> with the kit's flags and environment."""
+    return subprocess.run(
+        ["git", *GIT_FLAGS, "-C", str(where), *args],
+        capture_output=True,
+        text=text,
+        check=check,
+        env={**os.environ, **GIT_ENV},
+    )
 
 
 def _read(root: Path, path: str) -> str:
@@ -248,9 +269,7 @@ def build_status(root: Path) -> tuple[dict[str, Any], str]:
 
 
 def _tracked(root: Path) -> list[str]:
-    result = subprocess.run(
-        ["git", "-C", str(root), "ls-files"], capture_output=True, text=True, check=True
-    )
+    result = git_run(root, "ls-files", check=True)
     return sorted(result.stdout.splitlines())
 
 
@@ -389,10 +408,7 @@ def library_comparison(root: Path) -> tuple[list[str], str]:
     age = (time.time() - stamp.stat().st_mtime) / 3600
     if age > MIRROR_MAX_AGE_HOURS:
         return [], f"KIT_COPY_VS_LIBRARY=NOT_CHECKED the library mirror is {age:.0f} h old"
-    shown = subprocess.run(
-        ["git", "-C", str(mirror), "show", f"refs/heads/main:{KIT_LIBRARY_PATH}"],
-        capture_output=True,
-    )
+    shown = git_run(mirror, "show", f"refs/heads/main:{KIT_LIBRARY_PATH}", text=False)
     if shown.returncode:
         return [], f"KIT_COPY_VS_LIBRARY=NOT_CHECKED no {KIT_LIBRARY_PATH} on the library main"
     copy = root / KIT_COPY
@@ -457,9 +473,7 @@ def problems(root: Path) -> list[str]:
             found.append(f"{JOURNAL} line {n}: unknown state {e['to']}")
     states = derive_states(roadmap, journal)
     found += [f"step {s} has no journal event" for s, v in states.items() if v is None]
-    head = subprocess.run(
-        ["git", "-C", str(root), "show", f"HEAD:{JOURNAL}"], capture_output=True, text=True
-    )
+    head = git_run(root, "show", f"HEAD:{JOURNAL}")
     if head.returncode == 0 and not _read(root, JOURNAL).startswith(head.stdout):
         found.append(f"{JOURNAL} is append only - a line of HEAD changed or went away")
     for path, text in generated(root).items():
@@ -472,7 +486,7 @@ def problems(root: Path) -> list[str]:
 
 
 def _git(root: Path, *args: str) -> str:
-    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    result = git_run(root, *args)
     return result.stdout.strip() if result.returncode == 0 else ""
 
 
@@ -487,10 +501,7 @@ def handoff_check(root: Path, notes: list[str] | None = None) -> list[str]:
         found.append(f"the Blueprint root {BLUEPRINT} is not readable")
     else:
         for route in BLUEPRINT_ROUTES:
-            if subprocess.run(
-                ["git", "-C", str(BLUEPRINT), "cat-file", "-e", f"origin/main:{route}"],
-                capture_output=True,
-            ).returncode:
+            if git_run(BLUEPRINT, "cat-file", "-e", f"origin/main:{route}").returncode:
                 found.append(f"the Blueprint route {route} is missing on origin/main")
     stale, note = library_comparison(root)
     found += stale
