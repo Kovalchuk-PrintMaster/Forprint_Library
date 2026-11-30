@@ -3,7 +3,9 @@ states, ready steps, the checks, the pack (the accounting module's tests, made m
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import subprocess
 import sys
 import zipfile
@@ -12,7 +14,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "module_kit"))
+KIT = Path(__file__).resolve().parents[2] / "scripts" / "module_kit" / "module_set.py"
+sys.path.insert(0, str(KIT.parent))
 import module_set as ms  # noqa: E402
 
 ROADMAP_PATH = "coordination/roadmap/synthetic_roadmap_v0_1.yaml"
@@ -83,6 +86,12 @@ def repo(tmp_path: Path, config: dict[str, object] | None = None) -> Path:
     (root / ms.RISKS_DEFAULT).write_text(
         "entries: [{id: ATD-1, status: OPEN, risk: high}]\n", encoding="utf-8"
     )
+    (root / ms.KIT_COPY).parent.mkdir(parents=True, exist_ok=True)
+    (root / ms.KIT_COPY).write_bytes(KIT.read_bytes())
+    toolbox = {
+        "tools": [{"id": ms.KIT_TOOL_ID, "sha256": hashlib.sha256(KIT.read_bytes()).hexdigest()}]
+    }
+    (root / ms.TOOLBOX).write_text(yaml.safe_dump(toolbox), encoding="utf-8")
     subprocess.run(["git", "init", "-q", str(root)], check=True)
     _git(root, "add", "-A")
     for path, text in ms.generated(root).items():
@@ -185,3 +194,43 @@ def test_the_command_line_takes_a_module_root(tmp_path: Path, command: str) -> N
     root = repo(tmp_path)
     assert ms.main([command, "--root", str(root)]) == 0
     assert ms.main([command, "--root"]) == 2
+
+
+def test_the_kit_copy_must_match_its_toolbox_sha256(tmp_path: Path) -> None:
+    root = repo(tmp_path)
+    assert ms.kit_copy_problems(root) == []
+    (root / ms.KIT_COPY).write_bytes(KIT.read_bytes() + b"# edited\n")
+    assert any("differs from" in p for p in ms.problems(root))
+    (root / ms.TOOLBOX).write_text("tools: []\n", encoding="utf-8")
+    assert any(f"one {ms.KIT_TOOL_ID} entry" in p for p in ms.problems(root))
+    (root / ms.KIT_COPY).unlink()
+    assert any("byte copy of the library" in p for p in ms.problems(root))
+
+
+def mirror(tmp_path: Path, content: bytes) -> Path:
+    work = tmp_path / "library_work"
+    (work / ms.KIT_LIBRARY_PATH).parent.mkdir(parents=True)
+    (work / ms.KIT_LIBRARY_PATH).write_bytes(content)
+    subprocess.run(["git", "init", "-q", "-b", "main", str(work)], check=True)
+    _git(work, "add", "-A")
+    _git(work, "commit", "-qm", "library")
+    bare = tmp_path / "forprint_library.git"
+    subprocess.run(["git", "clone", "-q", "--mirror", str(work), str(bare)], check=True)
+    (bare / "FETCH_HEAD").write_text("fetched\n")
+    return bare
+
+
+def test_the_copy_against_the_library_main(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = repo(tmp_path)
+    monkeypatch.setenv("FORPRINT_LIBRARY_MIRROR", str(tmp_path / "none.git"))
+    assert ms.library_comparison(root)[1].startswith("KIT_COPY_VS_LIBRARY=NOT_CHECKED no library")
+    same = mirror(tmp_path / "same", KIT.read_bytes())
+    monkeypatch.setenv("FORPRINT_LIBRARY_MIRROR", str(same))
+    assert ms.library_comparison(root) == ([], "KIT_COPY_VS_LIBRARY=PASS")
+    old = ms.time.time() - (ms.MIRROR_MAX_AGE_HOURS + 1) * 3600
+    os.utime(same / "FETCH_HEAD", (old, old))
+    assert "NOT_CHECKED the library mirror is" in ms.library_comparison(root)[1]
+    newer = mirror(tmp_path / "newer", KIT.read_bytes() + b"# a newer kit\n")
+    monkeypatch.setenv("FORPRINT_LIBRARY_MIRROR", str(newer))
+    found, note = ms.library_comparison(root)
+    assert note == "" and "is stale" in found[0]

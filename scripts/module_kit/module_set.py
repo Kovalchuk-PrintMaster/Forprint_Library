@@ -33,6 +33,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import zipfile
 from collections import Counter
 from pathlib import Path
@@ -99,6 +100,18 @@ PACK_FIXED = (
     "coordination/status/next_questions_for_blueprint.md",
 )
 BLUEPRINT = Path("/srv/software_development/forprint-project/forprint_system_blueprint")
+# The kit copy (the analyst 2026-11-30 17:55): the module's byte copy of this script, its sha256
+# in the module's toolbox list under KIT_TOOL_ID, and - in handoff-check - the library's main
+# from a fresh mirror.
+KIT_COPY = "scripts/coordination/module_set.py"
+KIT_LIBRARY_PATH = "scripts/module_kit/module_set.py"
+KIT_TOOL_ID = "module_kit_script"
+TOOLBOX = "coordination/module/toolbox.yaml"
+# ASSUMPTION: the mirror clones of the module repositories from GitHub (planned, the analyst 17:55)
+LIBRARY_MIRROR_DEFAULT = (
+    "/srv/software_development/forprint-runtime/forprint_module_mirrors/forprint_library.git"
+)
+MIRROR_MAX_AGE_HOURS = 36
 BLUEPRINT_ROUTES = (
     "AGENTS.md",
     "coordination/bootstrap/START_HERE.md",
@@ -344,6 +357,53 @@ def required(root: Path) -> tuple[str, ...]:
     return (*REQUIRED_FIXED, CONFIG, roadmap_path(root))
 
 
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def kit_copy_problems(root: Path) -> list[str]:
+    """The module's copy of the kit script must match the sha256 its toolbox list records."""
+    copy = root / KIT_COPY
+    if not copy.is_file():
+        return [f"missing {KIT_COPY} (the byte copy of the library's kit script)"]
+    try:
+        toolbox = yaml.safe_load(_read(root, TOOLBOX)) or {}
+    except (OSError, yaml.YAMLError) as error:
+        return [f"{TOOLBOX}: not readable ({error.__class__.__name__})"]
+    tools = toolbox.get("tools") if isinstance(toolbox, dict) else None
+    entries = [t for t in tools or [] if isinstance(t, dict) and t.get("id") == KIT_TOOL_ID]
+    if len(entries) != 1 or not entries[0].get("sha256"):
+        return [f"{TOOLBOX}: needs one {KIT_TOOL_ID} entry with the copy's sha256"]
+    actual = _sha256(copy)
+    if entries[0]["sha256"] != actual:
+        return [f"{KIT_COPY} sha256 {actual} differs from {TOOLBOX} ({entries[0]['sha256']})"]
+    return []
+
+
+def library_comparison(root: Path) -> tuple[list[str], str]:
+    """(problems, note): a stale copy is a problem; no fresh mirror is NOT CHECKED, never a pass."""
+    mirror = Path(os.environ.get("FORPRINT_LIBRARY_MIRROR", LIBRARY_MIRROR_DEFAULT))
+    stamp = mirror / "FETCH_HEAD"
+    if not stamp.is_file():
+        return [], f"KIT_COPY_VS_LIBRARY=NOT_CHECKED no library mirror at {mirror}"
+    age = (time.time() - stamp.stat().st_mtime) / 3600
+    if age > MIRROR_MAX_AGE_HOURS:
+        return [], f"KIT_COPY_VS_LIBRARY=NOT_CHECKED the library mirror is {age:.0f} h old"
+    shown = subprocess.run(
+        ["git", "-C", str(mirror), "show", f"refs/heads/main:{KIT_LIBRARY_PATH}"],
+        capture_output=True,
+    )
+    if shown.returncode:
+        return [], f"KIT_COPY_VS_LIBRARY=NOT_CHECKED no {KIT_LIBRARY_PATH} on the library main"
+    copy = root / KIT_COPY
+    if not copy.is_file():
+        return [], "KIT_COPY_VS_LIBRARY=NOT_CHECKED no module copy"
+    library_sha = hashlib.sha256(shown.stdout).hexdigest()
+    if library_sha != _sha256(copy):
+        return [f"{KIT_COPY} is stale: the library main has sha256 {library_sha}"], ""
+    return [], "KIT_COPY_VS_LIBRARY=PASS"
+
+
 def problems(root: Path) -> list[str]:
     found: list[str] = []
     if not (root / CONFIG).is_file():
@@ -353,6 +413,7 @@ def problems(root: Path) -> list[str]:
     except (ValueError, yaml.YAMLError) as error:
         return [str(error)]
     found += [f"missing {p}" for p in required(root) if not (root / p).is_file()]
+    found += kit_copy_problems(root)
     found += [
         f"{p} must not exist (the manifest lives in coordination/module/)"
         for p in FORBIDDEN
@@ -415,7 +476,7 @@ def _git(root: Path, *args: str) -> str:
     return result.stdout.strip() if result.returncode == 0 else ""
 
 
-def handoff_check(root: Path) -> list[str]:
+def handoff_check(root: Path, notes: list[str] | None = None) -> list[str]:
     found = [
         f"module git: {what}" for what, ok in (("HEAD", _git(root, "rev-parse", "HEAD")),) if not ok
     ]
@@ -431,6 +492,10 @@ def handoff_check(root: Path) -> list[str]:
                 capture_output=True,
             ).returncode:
                 found.append(f"the Blueprint route {route} is missing on origin/main")
+    stale, note = library_comparison(root)
+    found += stale
+    if note and notes is not None:
+        notes.append(note)
     return found
 
 
@@ -485,7 +550,10 @@ def main(argv: list[str] | None = None) -> int:
         print("MODULE_SET=BUILT " + " ".join(GENERATED))
         return 0
     if command in ("check", "handoff-check"):
-        found = problems(root) if command == "check" else handoff_check(root)
+        notes: list[str] = []
+        found = problems(root) if command == "check" else handoff_check(root, notes)
+        for note in notes:
+            print(note)
         for p in found:
             print("FAIL " + p)
         label = "MODULE_SET_CHECK" if command == "check" else "ASSISTANT_HANDOFF_CHECK"
