@@ -1,19 +1,19 @@
 # ForPrint Library Check Report
 
-Generated at: `2026-12-01T00:48:00`
+Generated at: `2026-12-01T00:48:24`
 
 | Check | Expected result | Status | Time | Details |
 |---|---|---:|---:|---|
 | Ruff lint | No lint errors | OK | 0.03s | All checks passed! |
-| Pytest | All tests pass | OK | 7.27s | ........................................................................ [ 44%]<br>........................................................................ [ 88%]<br>...................                                                      [100%]<br>163 passed in 6.93s |
+| Pytest | All tests pass | OK | 6.63s | ........................................................................ [ 44%]<br>........................................................................ [ 88%]<br>...................                                                      [100%]<br>163 passed in 6.31s |
 | Catalog seed validation | Seed is valid | OK | 0.21s | OK: catalog validation check 'seed' passed. |
-| Schema files validation | Schemas are valid | OK | 0.24s | OK: catalog validation check 'schemas' passed. |
+| Schema files validation | Schemas are valid | OK | 0.23s | OK: catalog validation check 'schemas' passed. |
 | Component catalog files | Component catalogs validate | OK | 0.28s | OK: catalog validation check 'files' passed. |
 | Catalog uniqueness validation | Catalog item IDs are unique | OK | 0.15s | OK: catalog validation check 'uniqueness' passed. |
-| Alias sanity validation | Aliases are lists and non-conflicting | OK | 0.16s | OK: catalog validation check 'aliases' passed. |
-| Example catalog seed | Example seed validates | OK | 0.15s | OK: catalog validation check 'example' passed. |
-| Shared dictionary files | Shared operational dictionary validates | OK | 0.48s | OK: shared dictionary check 'shared' passed. |
-| Dictionary schemas | Dictionary schemas are valid | OK | 0.17s | OK: shared dictionary check 'schemas' passed. |
+| Alias sanity validation | Aliases are lists and non-conflicting | OK | 0.15s | OK: catalog validation check 'aliases' passed. |
+| Example catalog seed | Example seed validates | OK | 0.16s | OK: catalog validation check 'example' passed. |
+| Shared dictionary files | Shared operational dictionary validates | OK | 0.49s | OK: shared dictionary check 'shared' passed. |
+| Dictionary schemas | Dictionary schemas are valid | OK | 0.18s | OK: shared dictionary check 'schemas' passed. |
 | Dictionary group files | Dictionary group files validate | OK | 0.29s | OK: shared dictionary check 'groups' passed. |
 | Dictionary required values | Required shared dictionary values exist | OK | 0.28s | OK: shared dictionary check 'required-values' passed. |
 | Dictionary resolver/examples | Resolver and dictionary examples work | OK | 0.67s | .........                                                                [100%]<br>9 passed in 0.37s |

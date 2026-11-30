@@ -1,7 +1,7 @@
 {
   "module_id": "forprint_library",
   "report": "library_check_report",
-  "generated_at": "2026-12-01T00:48:00",
+  "generated_at": "2026-12-01T00:48:24",
   "summary": {
     "ok": 33,
     "warn": 0,
@@ -12,231 +12,231 @@
       "name": "Ruff lint",
       "expected": "No lint errors",
       "status": "OK",
-      "seconds": 0.03131040400330676,
+      "seconds": 0.03133493199857185,
       "details": "All checks passed!"
     },
     {
       "name": "Pytest",
       "expected": "All tests pass",
       "status": "OK",
-      "seconds": 7.26809562699782,
-      "details": "........................................................................ [ 44%]\n........................................................................ [ 88%]\n...................                                                      [100%]\n163 passed in 6.93s"
+      "seconds": 6.631275602001551,
+      "details": "........................................................................ [ 44%]\n........................................................................ [ 88%]\n...................                                                      [100%]\n163 passed in 6.31s"
     },
     {
       "name": "Catalog seed validation",
       "expected": "Seed is valid",
       "status": "OK",
-      "seconds": 0.20693585199842346,
+      "seconds": 0.20576985700245132,
       "details": "OK: catalog validation check 'seed' passed."
     },
     {
       "name": "Schema files validation",
       "expected": "Schemas are valid",
       "status": "OK",
-      "seconds": 0.2392558729989105,
+      "seconds": 0.23497956400024123,
       "details": "OK: catalog validation check 'schemas' passed."
     },
     {
       "name": "Component catalog files",
       "expected": "Component catalogs validate",
       "status": "OK",
-      "seconds": 0.2764183889994456,
+      "seconds": 0.2814098350027052,
       "details": "OK: catalog validation check 'files' passed."
     },
     {
       "name": "Catalog uniqueness validation",
       "expected": "Catalog item IDs are unique",
       "status": "OK",
-      "seconds": 0.1518333829990297,
+      "seconds": 0.15382835999844247,
       "details": "OK: catalog validation check 'uniqueness' passed."
     },
     {
       "name": "Alias sanity validation",
       "expected": "Aliases are lists and non-conflicting",
       "status": "OK",
-      "seconds": 0.15733972900125082,
+      "seconds": 0.15265989500039723,
       "details": "OK: catalog validation check 'aliases' passed."
     },
     {
       "name": "Example catalog seed",
       "expected": "Example seed validates",
       "status": "OK",
-      "seconds": 0.15444650700010243,
+      "seconds": 0.15552421699976549,
       "details": "OK: catalog validation check 'example' passed."
     },
     {
       "name": "Shared dictionary files",
       "expected": "Shared operational dictionary validates",
       "status": "OK",
-      "seconds": 0.4815712320014427,
+      "seconds": 0.48547720599890454,
       "details": "OK: shared dictionary check 'shared' passed."
     },
     {
       "name": "Dictionary schemas",
       "expected": "Dictionary schemas are valid",
       "status": "OK",
-      "seconds": 0.1746697349990427,
+      "seconds": 0.1751837890005845,
       "details": "OK: shared dictionary check 'schemas' passed."
     },
     {
       "name": "Dictionary group files",
       "expected": "Dictionary group files validate",
       "status": "OK",
-      "seconds": 0.28540802000134136,
+      "seconds": 0.28588487199886004,
       "details": "OK: shared dictionary check 'groups' passed."
     },
     {
       "name": "Dictionary required values",
       "expected": "Required shared dictionary values exist",
       "status": "OK",
-      "seconds": 0.27801924899904407,
+      "seconds": 0.2760158390010474,
       "details": "OK: shared dictionary check 'required-values' passed."
     },
     {
       "name": "Dictionary resolver/examples",
       "expected": "Resolver and dictionary examples work",
       "status": "OK",
-      "seconds": 0.6676473799998348,
+      "seconds": 0.6694543169978715,
       "details": ".........                                                                [100%]\n9 passed in 0.37s"
     },
     {
       "name": "Dictionary preview",
       "expected": "Terminal dictionary preview renders",
       "status": "OK",
-      "seconds": 0.2788801599999715,
+      "seconds": 0.2752032300013525,
       "details": "ForPrint Library — Shared Operational Dictionary v0.1 Preview\n\nDICTIONARY GROUPS\n=================\n- source_system\n- entity_type\n- order_status\n- order_line_status\n- payment_status\n- production_status\n- workflow_status\n- workflow_stage_status\n- material_requirement_status\n- reference_resolution_status\n- product_service_reference_status\n- contractor_reference_status\n- deadline_type\n- alert_rule_type\n- alert_severity\n- alert_event_status\n- notification_status\n- unit\n\nSOURCE SYSTEMS\n==============\nsource_system (16 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\nforprint_operational_registry      active       Forprint Operational Registry\nforprint_library                   active       Forprint Library\ncalculator_engine                  active       Calculator Engine\naccounting_registry_service        active       Accounting Registry Service\ntelegram_bot                       active       Telegram Bot\nforprint_crm                       active       Forprint Crm\nforprint_integration_gateway       active       Forprint Integration Gateway\nforprint_prepress_hub              active       Forprint Prepress Hub\n... 8 more\n\nENTITY TYPES\n============\nentity_type (23 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\nclient_account                     active       Client Account\nclient_group                       active       Client Group\ncontact_person                     active       Contact Person\ncontact_method                     active       Contact Method\nclient_address                     active       Client Address\nlegal_entity_profile               active       Legal Entity Profile\nexternal_reference                 active       External Reference\norder                              active       Order\n... 15 more\n\nORDER / WORKFLOW STATUSES\n=========================\norder_status (10 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\ndraft                              active       Draft\nneeds_review                       active       Needs Review\nconfirmed                          active       Confirmed\nin_progress                        active       In Progress\ncompleted                          active       Completed\ncancelled                          active       Cancelled\n... 4 more\n\norder_line_status (8 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\ndraft                              active       Draft\npending_reference_resolution       active       Pending Reference Resolution\nready                              active       Ready\nin_progress                        active       In Progress\ncompleted                          active       Completed\ncancelled                          active       Cancelled\n... 2 more\n\nworkflow_status (7 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\nnot_started                        active       Not Started\nactive                             active       Active\nblocked                            active       Blocked\ncompleted                          active       Completed\ncancelled                          active       Cancelled\nmanual_review_required             active       Manual Review Required\n... 1 more\n\nworkflow_stage_status (10 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\nnot_started                        active       Not Started\nready                              active       Ready\nin_progress                        active       In Progress\nblocked                            active       Blocked\nwaiting_external_contractor        active       Waiting External Contractor\ncompleted                          active       Completed\n... 4 more\n\nproduction_status (8 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\nnot_started                        active       Not Started\nready                              active       Ready\nin_progress                        active       In Progress\nwaiting_external_contractor        active       Waiting External Contractor\nblocked                            active       Blocked\ncompleted                          active       Completed\n... 2 more\n\n\nPAYMENT / MATERIAL STATUSES\n===========================\npayment_status (8 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\nnot_invoiced                       active       Not Invoiced\ninvoice_reference_pending          active       Invoice Reference Pending\nunpaid                             active       Unpaid\npartially_paid                     active       Partially Paid\npaid_reference_confirmed           active       Paid Reference Confirmed\noverdue                            active       Overdue\n... 2 more\n\nmaterial_requirement_status (8 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\nplanned                            active       Planned\nlibrary_reference_pending          active       Library Reference Pending\nwarehouse_reference_pending        active       Warehouse Reference Pending\nreserved_reference_pending         active       Reserved Reference Pending\nconfirmed                          active       Confirmed\nfulfilled                          active       Fulfilled\n... 2 more\n\nreference_resolution_status (6 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\ndraft_display_only                 active       Draft Display Only\nreference_pending                  active       Reference Pending\nreference_confirmed                active       Reference Confirmed\nambiguous_manual_review_required   active       Ambiguous Manual Review Required\ndeprecated_reference               deprecated   Deprecated Reference\nunknown                            active       Unknown\n\nproduct_service_reference_status (6 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\ndraft_display_only                 active       Draft Display Only\nlibrary_reference_pending          active       Library Reference Pending\nlibrary_reference_confirmed        active       Library Reference Confirmed\nambiguous_manual_review_required   active       Ambiguous Manual Review Required\ndeprecated_reference               deprecated   Deprecated Reference\nunknown                            active       Unknown\n\n\nALERT STATUSES\n==============\nalert_rule_type (7 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\nworkflow_stage_late                active       Workflow Stage Late\norder_deadline_near                active       Order Deadline Near\npayment_overdue                    active       Payment Overdue\nmaterial_requirement_unresolved    active       Material Requirement Unresolved\nmanual_review_stale                active       Manual Review Stale\ncontractor_stage_blocked           active       Contractor Stage Blocked\n... 1 more\n\nalert_severity (5 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\ninfo                               active       Info\nwarning                            active       Warning\nhigh                               active       High\ncritical                           active       Critical\nunknown                            active       Unknown\n\nalert_event_status (6 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\nopen                               active       Open\nacknowledged                       active       Acknowledged\nresolved                           active       Resolved\nignored                            active       Ignored\nfailed_to_notify                   active       Failed To Notify\nunknown                            active       Unknown\n\nnotification_status (6 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\nnot_sent                           active       Not Sent\nqueued                             active       Queued\nsent                               active       Sent\nfailed                             active       Failed\ndisabled                           active       Disabled\nunknown                            active       Unknown\n\n\nUNITS\n=====\nunit (12 values)\n------------------------------------------------------------------------\nID                                 STATUS       LABEL\n------------------------------------------------------------------------\npcs                                active       Pcs\nset                                active       Set\nm                                  active       M\nm2                                 active       M2\nkg                                 active       Kg\ng                                  active       G\nl                                  active       L\nml                                 active       Ml\nhour                               active       Hour\nminute                             active       Minute\nservice                            active       Service\nunknown                            active       Unknown\n\nRESOLUTION EXAMPLES\n===================\nsource_system                    input=calculator_engine            status=confirmed                          matched=calculator_engine\nsource_system                    input=calculator                   status=confirmed_with_alias               matched=calculator_engine\nsource_system                    input=not_existing_source          status=unresolved                         matched=None\nreference_resolution_status      input=deprecated_reference         status=deprecated_reference               matched=deprecated_reference\nunit                             input=шт                           status=confirmed_with_alias               matched=pcs\nalert_severity                   input=crit                         status=confirmed_with_alias               matched=critical"
     },
     {
       "name": "Make-first workflow alignment",
       "expected": "Make-first workflow targets and visibility are ready",
       "status": "OK",
-      "seconds": 0.051495480998710264,
+      "seconds": 0.05025852499966277,
       "details": "OK: semantic reference readiness check 'make-first' passed."
     },
     {
       "name": "Blueprint prompt visibility",
       "expected": "Active Blueprint prompt is synced locally",
       "status": "OK",
-      "seconds": 0.05017001300075208,
+      "seconds": 0.05120985100074904,
       "details": "OK: semantic reference readiness check 'blueprint-visibility' passed."
     },
     {
       "name": "Blueprint standards visibility",
       "expected": "Blueprint standards snapshot is available locally",
       "status": "OK",
-      "seconds": 0.05074486000012257,
+      "seconds": 0.05023958699894138,
       "details": "OK: semantic reference readiness check 'blueprint-visibility' passed."
     },
     {
       "name": "Semantic reference readiness",
       "expected": "Semantic reference readiness examples and docs validate",
       "status": "OK",
-      "seconds": 0.058979068002372514,
+      "seconds": 0.059422678998089395,
       "details": "OK: semantic reference readiness check 'all' passed."
     },
     {
       "name": "Library reference contract foundation",
       "expected": "Reference contract docs, schemas and examples validate",
       "status": "OK",
-      "seconds": 0.06797884900151985,
+      "seconds": 0.06915378399935435,
       "details": "OK: Library reference contract foundation validates"
     },
     {
       "name": "Library reference consumption pilot",
       "expected": "Reference consumption examples, schema and validator work",
       "status": "OK",
-      "seconds": 0.08673398500104668,
+      "seconds": 0.08527263900032267,
       "details": "OK: Library reference consumption pilot validates"
     },
     {
       "name": "Library coordination foundation alignment",
       "expected": "Coordination workflow, document awareness and alignment notes validate",
       "status": "OK",
-      "seconds": 0.05261381500167772,
+      "seconds": 0.05197945100007928,
       "details": "OK: Library coordination foundation alignment validates"
     },
     {
       "name": "Business card product skeleton",
       "expected": "Business card configurable product card validates",
       "status": "OK",
-      "seconds": 0.09142420899661374,
+      "seconds": 0.09107531699919491,
       "details": "OK: Business card configurable product card validates"
     },
     {
       "name": "Business card product preview",
       "expected": "Business card product card preview renders",
       "status": "OK",
-      "seconds": 0.05717808400004287,
+      "seconds": 0.057392602000618353,
       "details": "Product card: Візитки\nProduct ID: product.business_card\nKind: configurable_product\nStatus: draft_reference\n\nConstructor parameters:\n- size\n- sides\n- material_ref\n- print_mode_ref\n- quantity\n- finishing_refs\n- artwork_source\n\nConsumer notes:\n- Telegram Bot: May use product.business_card and aliases as route hints only.\n- Calculator Engine: May later use constructor parameters as pricing input context.\n- Operational Registry: May store product.business_card as foreign-domain metadata."
     },
     {
       "name": "Required architecture docs",
       "expected": "Docs exist or are deferred to Checkpoint C",
       "status": "OK",
-      "seconds": 0.00010909300181083381,
+      "seconds": 0.00010712500079534948,
       "details": "Required architecture docs exist."
     },
     {
       "name": "Blueprint source config",
       "expected": "blueprint_source.yaml is valid",
       "status": "OK",
-      "seconds": 0.00115278299927013,
+      "seconds": 0.001104776998545276,
       "details": "coordination/blueprint_source.yaml"
     },
     {
       "name": "Prompts index",
       "expected": "coordination/prompts/index.yaml is valid",
       "status": "OK",
-      "seconds": 0.0007934740024211351,
+      "seconds": 0.0004345029992691707,
       "details": "coordination/prompts/index.yaml"
     },
     {
       "name": "Reports index",
       "expected": "coordination/reports/index.yaml is valid",
       "status": "OK",
-      "seconds": 0.014222354999219533,
+      "seconds": 0.014285617999121314,
       "details": "coordination/reports/index.yaml"
     },
     {
       "name": "Coordination status YAML",
       "expected": "current_status.yaml exists",
       "status": "OK",
-      "seconds": 1.3876000593882054e-05,
+      "seconds": 1.6482001228723675e-05,
       "details": "coordination/status/current_status.yaml"
     },
     {
       "name": "Coordination status MD",
       "expected": "current_status.md exists",
       "status": "OK",
-      "seconds": 1.0253999789711088e-05,
+      "seconds": 9.426999895367771e-06,
       "details": "coordination/status/current_status.md"
     },
     {
       "name": "Next questions",
       "expected": "next_questions_for_blueprint.md exists",
       "status": "OK",
-      "seconds": 9.394996595801786e-06,
+      "seconds": 8.455997885903344e-06,
       "details": "coordination/status/next_questions_for_blueprint.md"
     },
     {
       "name": "Module manifest boundary",
       "expected": "Manifest exists and forbids operational ownership",
       "status": "OK",
-      "seconds": 0.004123627997614676,
+      "seconds": 0.004128508000576403,
       "details": "Boundary exclusions are present."
     },
     {
       "name": "Makefile standard targets",
       "expected": "Required targets exist",
       "status": "OK",
-      "seconds": 0.0002795899999910034,
+      "seconds": 0.0002892090014938731,
       "details": "All required targets found."
     },
     {
       "name": "Blueprint policy check",
       "expected": "Blueprint paths readable; module directives may be deferred",
       "status": "OK",
-      "seconds": 0.054344239000784,
+      "seconds": 0.051366895000683144,
       "details": "OK: Blueprint root: /srv/software_development/forprint-project/forprint_system_blueprint\nOK: Global policy: /srv/software_development/forprint-project/forprint_system_blueprint/coordination/global_policy\nOK: Standards: /srv/software_development/forprint-project/forprint_system_blueprint/coordination/standards\nOK: Module policy: /srv/software_development/forprint-project/forprint_system_blueprint/coordination/module_policy/forprint_library/module_policy.md\nOK: Global directives index: /srv/software_development/forprint-project/forprint_system_blueprint/coordination/directives/global/index.yaml\nWARN: Module directives index missing/deferred: /srv/software_development/forprint-project/forprint_system_blueprint/coordination/directives/modules/forprint_library/index.yaml"
     }
   ]
