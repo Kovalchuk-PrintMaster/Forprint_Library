@@ -65,7 +65,8 @@ def _requests(product: str, keys: dict) -> list[dict]:
     out = []
     for combo in itertools.product(*values):
         for options in option_sets:
-            out.append({"product": product, "options": options, **dict(zip(names, combo, strict=True))})
+            request = dict(zip(names, combo, strict=True))
+            out.append({"product": product, "options": options, **request})
     return out
 
 
