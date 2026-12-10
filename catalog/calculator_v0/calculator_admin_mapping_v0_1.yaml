@@ -1,65 +1,75 @@
 schema_version: forprint_library_calculator_admin_mapping_v0_1
-title_uk: Таблиця відповідності «запит адмінки калькулятора → готовий варіант бібліотеки» для стартових товарів (чернетка)
+title_uk: Таблиця відповідності «запит калькулятора → готовий варіант бібліотеки» для стартових товарів (чернетка, v0_2 після повернення 18:15)
 status: DRAFT - for the analyst's review (the caretaker, 2026-12-10); not an authority until the analyst's PASS
 mark: >-
   ПРИПУЩЕННЯ where a row says so. Nothing here invents a price: every target is an id that already exists in this folder
   (BCV in calculator_ready_variants_business_cards_v0_1.yaml, SKV in calculator_rollout_order_v0_1.yaml, MAT/PRN/COT/OPS in
-  calculator_price_lists_v0_1.yaml). The calculator keeps a byte copy with the hash (provenance.yaml); the admin codes of the
-  calculator are only a translation step INSIDE the calculator - the key of the table is the library and 1C ids.
+  calculator_price_lists_v0_1.yaml). The KEY of every row is a library id (product, MAT, PRN, COT, OPS and the library's own option names
+  foil_stamping, embossing, mounting_layers, edge_colour). The admin codes of the calculator are translated into these ids by the small table
+  admin_translation below, which the calculator applies BEFORE the lookup - it is not a key.
 basis: >-
-  The analyst 2026-12-10 05:10 (step 1 of the one chain: only for the start products, the table is library data) and her return 13:08
-  (nine points). The start products: business cards as one product with variants, three stickers by their 1C keys (K123).
-rule:
-  one_target: every request key matches exactly one row; a row has exactly one target variant or an explicit null with a reason
-  no_match_inside_start_products: the answer is "not a ready variant" and the request goes to the manager - the old pricing service is NOT used for these products
-  outside_start_products: any product or template not listed here goes to the old pricing service unchanged (a flyer, a poster, a banner, UV print)
-  hidden_variants: a variant with status hidden is never a target of a priced row (the code refuses a hidden variant, K268); such a request is "not estimated - manager"
+  The analyst 2026-12-10 05:10 (step 1 of the one chain: only for the start products, the table is library data) and her returns 13:08 (nine
+  points) and 18:15 (six points). The start products: business cards as one product with variants, three stickers by their 1C keys (K123).
+evaluation:
+  tiers: >-
+    The rows have a tier. A request is matched against the rows of tier 0 first, then tier 1, then tier 2; the first tier that has a matching row
+    decides, and EXACTLY ONE row of that tier must match (the test enumerates every combination of the listed values and checks this).
+    tier 0 = outside the start set (the old pricing service), tier 1 = hidden or not priced (not estimated - manager), tier 2 = priced ready variants.
+  no_match: >-
+    No row matches inside a start product -> the answer is "not a ready variant", the request goes to the manager; the old pricing service is NOT used.
+    A template or product not listed in products -> the old pricing service unchanged. One fallback per case, the same in every product.
+  hidden_variants: a variant with status hidden is never a target of a tier 2 row (the code refuses a hidden variant, K268)
 quantity:
   rule: the ordered quantity passes to the engine unchanged as run; the engine returns billed_run (the minimum order and the multiples are the engine's business, see calculator_sheet_geometry_v0_1.yaml and the sticker sheet rule in calculator_rollout_order_v0_1.yaml)
   note: ПРИПУЩЕННЯ - the table carries no run limits of its own, so there is one home for them
-print_mode_values:
-  one_sided: PRN-0001
-  two_sided: PRN-0002
-lamination_values:
-  note: the admin has no lamination type - the request must carry kind and sides; without them the row is "not a ready variant"
-  gloss: {sides_1: COT-0001, sides_2: COT-0002}
-  matt: {sides_1: COT-0003, sides_2: COT-0004}
-  antiscuff: {sides_1: COT-0005, sides_2: COT-0006}
-  soft_touch: {sides_1: COT-0007, sides_2: COT-0008}
-operation_ids:
-  note: one scheme of operation ids - the library OPS ids; the admin codes only translate into them
+products:
+  business_card_90x50: {admin_template: business_card_standard}
+  sticker: {admin_template: sticker_sheet_standard}
+admin_translation:
+  note: the translation of the admin codes into library ids - it lives on the calculator side; here only to show what it must contain
+  operations: {foil: foil_stamping, emboss: embossing, rounding_corners: OPS-0001, uv_print: uv_print}
+  print_mode: {one_sided: PRN-0001, two_sided: PRN-0002}
+  lamination: {gloss: {sides_1: COT-0001, sides_2: COT-0002}, matt: {sides_1: COT-0003, sides_2: COT-0004}, antiscuff: {sides_1: COT-0005, sides_2: COT-0006}, soft_touch: {sides_1: COT-0007, sides_2: COT-0008}}
   guillotine_cut: included in the sheet calculation, not a separate position
-  foil: foil_stamping (no price in the tables - hidden, manager)
-  emboss: embossing (no price in the tables - hidden, manager)
-  contour_cut: OPS-0011 (simple cut, 50 x 50 / round / label), OPS-0012 (complex contour), OPS-0013 (the A4 sticker sheet)
-  rounding_corners: OPS-0001
-  uv_print: not in the start set - old service
+  contour_cut: for stickers OPS-0011 (simple cut), OPS-0012 (complex contour), OPS-0013 (the A4 sheet) - chosen by the sticker format, not by the request
+keys:
+  note: the values the test enumerates (a value outside these lists is "other")
+  business_card_90x50:
+    material: [MAT-0008, MAT-0009, MAT-0064, MAT-0021, MAT-0043, MAT-0063]
+    print: [PRN-0001, PRN-0002]
+    coating: [none, COT-0002, COT-0004, COT-0008]
+    options: [OPS-0001, foil_stamping, embossing, mounting_layers, edge_colour, uv_print]
+  sticker:
+    format: [square_50x50, round_d40, label_100x70, own_contour_up_to_100x100, a4_sheet]
+    material: [MAT-0026, MAT-0027, MAT-0028, self_adhesive_paper]
+    print: [PRN-0001]
+    options: [uv_print]
 rows:
-  # ---- business cards (template business_card_standard) -----------------------------------------------------------------
-  - {id: MAP-0001, template: business_card_standard, when: {material: MAT-0008, print_mode: one_sided, lamination: none, operations: []}, target: BCV-0001}
-  - {id: MAP-0002, template: business_card_standard, when: {material: MAT-0008, print_mode: two_sided, lamination: none, operations: []}, target: BCV-0002}
-  - {id: MAP-0003, template: business_card_standard, when: {material: MAT-0009, print_mode: two_sided, lamination: {kind: matt, sides: 2}, operations: []}, target: BCV-0003}
-  - {id: MAP-0004, template: business_card_standard, when: {material: MAT-0009, print_mode: two_sided, lamination: {kind: gloss, sides: 2}, operations: []}, target: BCV-0004}
-  - {id: MAP-0005, template: business_card_standard, when: {material: MAT-0009, print_mode: two_sided, lamination: {kind: soft_touch, sides: 2}, operations: []}, target: BCV-0005}
-  - {id: MAP-0006, template: business_card_standard, when: {material: MAT-0009, print_mode: two_sided, lamination: {kind: soft_touch, sides: 2}, operations: [OPS-0001]}, target: BCV-0005, note: 'the variant allows rounded corners "at will" (OPS-0001)'}
-  - {id: MAP-0007, template: business_card_standard, when: {material: MAT-0064, print_mode: one_sided, lamination: none, operations: []}, target: BCV-0006}
-  - {id: MAP-0008, template: business_card_standard, when: {material: MAT-0021, print_mode: one_sided, lamination: none, operations: []}, target: BCV-0007, note: 'BCV-0007 lists a linen/pearl/toned choice (material_choices); only MAT-0021 is priced here - other designer materials: not a ready variant'}
-  - {id: MAP-0009, template: business_card_standard, when: {operations_include: foil}, target: null, reason: 'BCV-0008 is hidden: no foil price in the tables - not estimated, manager (K268)'}
-  - {id: MAP-0010, template: business_card_standard, when: {operations_include: emboss}, target: null, reason: 'BCV-0009 is hidden: no embossing price - not estimated, manager (K268)'}
-  - {id: MAP-0011, template: business_card_standard, when: {layers_or_coloured_edge: true}, target: null, reason: 'BCV-0010 is hidden: laminated layers and the coloured edge are not priced - not estimated, manager (K268)'}
-  - {id: MAP-0012, template: business_card_standard, when: {operations_include: uv_print}, target: null, reason: 'UV print is outside the start set - the OLD pricing service', fallback: old_service}
-  # ---- stickers (template sticker_sheet_standard; the admin request must carry format, material and print_mode) -------------
-  - {id: MAP-0101, template: sticker_sheet_standard, when: {format: square_50x50, material: MAT-0026, print_mode: one_sided}, target: SKV-0001}
-  - {id: MAP-0102, template: sticker_sheet_standard, when: {format: square_50x50, material: MAT-0027, print_mode: one_sided}, target: SKV-0002}
-  - {id: MAP-0103, template: sticker_sheet_standard, when: {format: round_d40, material: MAT-0026, print_mode: one_sided}, target: SKV-0003, note: 'the round cut is priced as the simple plotter cut - ПРИПУЩЕННЯ of SKV-0003'}
-  - {id: MAP-0104, template: sticker_sheet_standard, when: {format: label_100x70, material: MAT-0026, print_mode: one_sided}, target: SKV-0004}
-  - {id: MAP-0105, template: sticker_sheet_standard, when: {format: own_contour_up_to_100x100, material: MAT-0026, print_mode: one_sided}, target: SKV-0005, note: 'laid out by its bounding 100 x 100 - СИНТЕТИКА of SKV-0005'}
-  - {id: MAP-0106, template: sticker_sheet_standard, when: {format: a4_sheet, material: MAT-0026, print_mode: one_sided}, target: SKV-0006, note: 'the client name «Комплект наліпок А4»; A3, A5 and so on are priced as whole A4 sheets of SKV-0006 by the sheet rule'}
-  - {id: MAP-0107, template: sticker_sheet_standard, when: {material: MAT-0028}, target: null, reason: 'SKV-0007 (transparent with a white backing) is hidden: the white print has no price - not estimated, manager'}
-  - {id: MAP-0108, template: sticker_sheet_standard, when: {material: null}, target: null, reason: 'SKV-0008 (paper self-adhesive) is hidden: not in the price lists v0 - not estimated, manager'}
-fallbacks:
-  default_inside_start_products: not_a_ready_variant_to_manager
-  default_outside_start_products: old_service
+  # ---- tier 0: outside the start set -> the old pricing service ----------------------------------------------------------
+  - {id: MAP-0001, tier: 0, product: business_card_90x50, when: {options_include: uv_print}, target: null, fallback: old_service, reason: 'UV print is outside the start set - the OLD pricing service'}
+  - {id: MAP-0002, tier: 0, product: sticker, when: {options_include: uv_print}, target: null, fallback: old_service, reason: 'UV print is outside the start set - the OLD pricing service (the same as in business cards)'}
+  # ---- tier 1: hidden or not priced -> not estimated, manager -------------------------------------------------------------
+  - {id: MAP-0011, tier: 1, product: business_card_90x50, when: {options_include_any: [foil_stamping, embossing, mounting_layers, edge_colour]}, target: null, reason: 'BCV-0008 (foil_stamping), BCV-0009 (embossing) and BCV-0010 (mounting_layers, edge_colour) are hidden: their operations have no price in the tables - not estimated, manager (K268); one row for all four, so that no combination of them matches twice'}
+  - {id: MAP-0111, tier: 1, product: sticker, when: {material: MAT-0028}, target: null, reason: 'SKV-0007 (transparent with a white backing) is hidden: the white print has no price - not estimated, manager'}
+  - {id: MAP-0112, tier: 1, product: sticker, when: {material: self_adhesive_paper}, target: null, reason: 'SKV-0008 (paper self-adhesive) is hidden: not in the price lists v0 - not estimated, manager'}
+  # ---- tier 2: priced ready variants ---------------------------------------------------------------------------------------
+  - {id: MAP-0021, tier: 2, product: business_card_90x50, when: {material: MAT-0008, print: PRN-0001, coating: none, options: []}, target: BCV-0001}
+  - {id: MAP-0022, tier: 2, product: business_card_90x50, when: {material: MAT-0008, print: PRN-0002, coating: none, options: []}, target: BCV-0002}
+  - {id: MAP-0023, tier: 2, product: business_card_90x50, when: {material: MAT-0009, print: PRN-0002, coating: COT-0004, options: []}, target: BCV-0003, note: 'matt lamination on both sides'}
+  - {id: MAP-0024, tier: 2, product: business_card_90x50, when: {material: MAT-0009, print: PRN-0002, coating: COT-0002, options: []}, target: BCV-0004, note: 'gloss lamination on both sides'}
+  - {id: MAP-0025, tier: 2, product: business_card_90x50, when: {material: MAT-0009, print: PRN-0002, coating: COT-0008, options: []}, target: BCV-0005, note: 'soft touch on both sides'}
+  - {id: MAP-0026, tier: 2, product: business_card_90x50, when: {material: MAT-0009, print: PRN-0002, coating: COT-0008, options: [OPS-0001]}, target: BCV-0005, note: 'the variant allows rounded corners "at will" (OPS-0001)'}
+  - {id: MAP-0027, tier: 2, product: business_card_90x50, when: {material: MAT-0064, print: PRN-0001, coating: none, options: []}, target: BCV-0006}
+  - {id: MAP-0028, tier: 2, product: business_card_90x50, when: {material: MAT-0021, print: PRN-0001, coating: none, options: []}, target: BCV-0007, note: 'material_choices of BCV-0007: MAT-0021, MAT-0043, MAT-0063 - one row per choice'}
+  - {id: MAP-0029, tier: 2, product: business_card_90x50, when: {material: MAT-0043, print: PRN-0001, coating: none, options: []}, target: BCV-0007, note: 'material_choices of BCV-0007 (priced in the price list)'}
+  - {id: MAP-0030, tier: 2, product: business_card_90x50, when: {material: MAT-0063, print: PRN-0001, coating: none, options: []}, target: BCV-0007, note: 'material_choices of BCV-0007 (priced in the price list)'}
+  - {id: MAP-0121, tier: 2, product: sticker, when: {format: square_50x50, material: MAT-0026, print: PRN-0001}, target: SKV-0001}
+  - {id: MAP-0122, tier: 2, product: sticker, when: {format: square_50x50, material: MAT-0027, print: PRN-0001}, target: SKV-0002}
+  - {id: MAP-0123, tier: 2, product: sticker, when: {format: round_d40, material: MAT-0026, print: PRN-0001}, target: SKV-0003, note: 'the round cut is priced as the simple plotter cut - ПРИПУЩЕННЯ of SKV-0003'}
+  - {id: MAP-0124, tier: 2, product: sticker, when: {format: label_100x70, material: MAT-0026, print: PRN-0001}, target: SKV-0004}
+  - {id: MAP-0125, tier: 2, product: sticker, when: {format: own_contour_up_to_100x100, material: MAT-0026, print: PRN-0001}, target: SKV-0005, note: 'laid out by its bounding 100 x 100 - СИНТЕТИКА of SKV-0005'}
+  - {id: MAP-0126, tier: 2, product: sticker, when: {format: a4_sheet, material: MAT-0026, print: PRN-0001}, target: SKV-0006, note: 'the client name «Комплект наліпок А4»; the A3 to A7 sheets have no rows of their own: the engine bills them as whole A4 sheets of SKV-0006 by the sheet rule, so a request for another sheet format is "not a ready variant" until the sheet formats are keyed here'}
 open_points:
-  - the admin request has no lamination kind and no sticker format today: the two parameters are to be added on the calculator side (step 3 of the one chain) before the table can match a real admin request; until then these rows answer "not a ready variant"
-  - the 1C keys of the three start stickers (K123) are not carried by the admin request; the rows above use the library SKV ids and a format key (ПРИПУЩЕННЯ - the analyst chooses the format keys)
+  - the request has no lamination kind and no sticker format today: the two parameters are added on the calculator side (step 3 of the one chain); until then these rows answer "not a ready variant"
+  - the format keys of the stickers are ПРИПУЩЕННЯ (the 1C keys of the three start stickers, K123, are not carried by the request) - the analyst chooses them
+  - the sheet formats A3..A7 of SKV-0006 (sticker_sheet_formats in the rollout order) are not keyed here yet - rows to be added when the analyst confirms the format keys
