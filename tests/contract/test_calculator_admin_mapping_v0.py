@@ -1,8 +1,8 @@
 """The mapping table «calculator request -> ready variant» (the calculator data v0, K97).
 
-Every target exists, hidden variants are never a priced target, a null target carries a reason, the rows are
-keyed by library ids, and for EVERY combination of the listed key values exactly one row of the first matching
-tier decides (the analyst's returns 2026-12-10 13:08 and 18:15).
+Every target exists, hidden variants are never a priced target, a null target carries a
+reason, the rows are keyed by library ids, and for EVERY combination of the listed key values
+exactly one row of the first matching tier decides (the analyst's returns 2026-12-10 13:08, 18:15).
 """
 
 from __future__ import annotations
@@ -86,11 +86,13 @@ def test_every_target_exists_and_a_hidden_variant_is_never_priced() -> None:
             assert row["tier"] in (0, 1), row["id"]
             continue
         assert row["tier"] == 2 and row["target"] in variants, row["id"]
-        assert variants[row["target"]]["status"] == "shown", f"{row['id']} points at a hidden variant"
+        status = variants[row["target"]]["status"]
+        assert status == "shown", f"{row['id']} points at a hidden variant"
 
 
 def test_hidden_variants_are_answered_as_not_estimated() -> None:
-    reasons = " ".join(row.get("reason", "") for row in _mapping()["rows"] if row["target"] is None)
+    rows = _mapping()["rows"]
+    reasons = " ".join(row.get("reason", "") for row in rows if row["target"] is None)
     for hidden in ("BCV-0008", "BCV-0009", "BCV-0010", "SKV-0007", "SKV-0008"):
         assert hidden in reasons, hidden
 
@@ -130,5 +132,11 @@ def test_every_combination_has_exactly_one_deciding_row() -> None:
 def test_a_priced_row_needs_no_unpriced_option() -> None:
     mapping = _mapping()
     rows = [row for row in mapping["rows"] if row["tier"] == 2]
-    request = {"product": "business_card_90x50", "material": "MAT-0009", "print": "PRN-0002", "coating": "COT-0008", "options": ["foil_stamping"]}
+    request = {
+        "product": "business_card_90x50",
+        "material": "MAT-0009",
+        "print": "PRN-0002",
+        "coating": "COT-0008",
+        "options": ["foil_stamping"],
+    }
     assert not any(row["product"] == request["product"] and _matches(row, request) for row in rows)
