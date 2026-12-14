@@ -51,7 +51,7 @@ def test_ids_are_unique_and_follow_their_prefix(prices: dict) -> None:
         ids = _ids(items)
         assert len(ids) == len(set(ids)), prefix
         assert all(i.startswith(prefix) for i in ids), prefix
-    assert len(prices["materials"]["items"]) == 105
+    assert len(prices["materials"]["items"]) == 106
 
 
 def test_the_synthetic_data_is_marked(prices: dict) -> None:

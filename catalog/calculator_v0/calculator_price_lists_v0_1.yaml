@@ -63,7 +63,7 @@ levers:
       - {sheets: 600, factor: 0.694}
       - {sheets: 1000, factor: 0.6935}
 materials:
-  note: 105 materials of sborka's digital press; base_uah = their material part of one sheet (q25 minus 16.11 for the colour print of one side); our own prices come from the 1C batches (K204, the accounting line)
+  note: 105 materials of sborka (and MAT-0106, coated matt 400 g, added on the owner words of 14.12.2026 at the price of 350 g)'s digital press; base_uah = their material part of one sheet (q25 minus 16.11 for the colour print of one side); our own prices come from the 1C batches (K204, the accounting line)
   items:
     - {id: 'MAT-0001', name: 'Крейд МАТ 90', family: 'Крейд МАТ', density_gsm: 90, unit: 'sheet_sborka_digital', base_uah: 2.31, source: 'sborka material 21'}
     - {id: 'MAT-0002', name: 'Крейд МАТ 115', family: 'Крейд МАТ', density_gsm: 115, unit: 'sheet_sborka_digital', base_uah: 2.84, source: 'sborka material 22'}
@@ -170,6 +170,7 @@ materials:
     - {id: 'MAT-0103', name: 'Tintoretto Angora WS', family: 'Tintoretto Angora WS', density_gsm: null, unit: 'sheet_sborka_digital', base_uah: 38.61, source: 'sborka material 234'}
     - {id: 'MAT-0104', name: 'Waterproof White', family: 'Waterproof White', density_gsm: null, unit: 'sheet_sborka_digital', base_uah: 44.78, source: 'sborka material 236'}
     - {id: 'MAT-0105', name: 'Woodstock Betulla', family: 'Woodstock Betulla', density_gsm: null, unit: 'sheet_sborka_digital', base_uah: 39.38, source: 'sborka material 237'}
+    - {id: 'MAT-0106', name: 'Крейд МАТ 400', family: 'Крейд МАТ', density_gsm: 400, unit: 'sheet_sborka_digital', base_uah: 8.25, source: 'owner words 288 (14.12.2026): the price is the same as for 350 g (MAT-0009) - TEMPORARY, revisit before the first live price list; not a sborka line'}
 print:
   note: per sheet and side combination; derived as q25 minus the material part of coated matt 350 (8.25)
   items:
