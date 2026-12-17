@@ -1,4 +1,4 @@
-"""Our own impression cost (K548): Ricoh SRA3 colour 3, black 2; SRA4 half;
+"""Our own impression cost (K549): Ricoh SRA3 colour 3, black 2; SRA4 half;
 Konica half; two-sided = two impressions."""
 
 from __future__ import annotations
@@ -42,3 +42,12 @@ def test_it_is_marked_as_a_cost_and_synthetic() -> None:
     assert "СИНТЕТИКА" in data["mark"]
     assert "not a selling price" in data["authority"]
     assert data["sides_rule"] == "a two-sided sheet is two impressions"
+
+
+def test_every_price_is_marked_rough_and_says_where_it_comes_from() -> None:
+    data = yaml.safe_load(DATA.read_text(encoding="utf-8"))
+    for cost in data["click_costs_uah"]:
+        assert cost["mark"] == "грубо, до бухгалтерських документів"
+        assert cost["source"]
+        if cost["engine"] == "EQP-0002":
+            assert cost["source"].startswith("derived")

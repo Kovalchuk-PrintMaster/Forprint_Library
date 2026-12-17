@@ -1,12 +1,12 @@
 schema_version: forprint_library_house_click_costs_v0_1
 title_uk: Собівартість відбитка наших друкарських машин - грубо, до бухгалтерських документів
-status: working_v0  # K548 is WORKING ("поки що"); the owner gives the accounting documents later
+status: working_v0  # K549 is WORKING ("поки що"); the owner gives the accounting documents later
 revision: r1
 authority: CANONICAL_DATA_OF_THE_LIBRARY - our own cost of one impression (K97, K75); it is a COST, not a selling price - the calculator's prices are not changed by this file
 prepared_on: '2026-12-17'
 prepared_by: Claude Code (forprint-ai@s01), the library line (BP-Keeper)
 basis:
-  - K548 (the owner 2026-12-17 01:19 and 01:32, sections 321-322 - the impression prices for now)
+  - K549 (the owner 2026-12-17 01:19 and 01:32, sections 321-322 - the impression prices for now; recorded as K548 on the first branch, renumbered)
   - K504 (where there is no exact price take the nearest similar, then the real one from the next document)
 mark: СИНТЕТИКА за словами власника - грубі числа до бухгалтерських документів (K73)
 engines:
@@ -19,14 +19,14 @@ format_rule:
   - {format: banner and other non-standard, counts_as: null, note: 'later - rarely used'}
 sides_rule: a two-sided sheet is two impressions
 click_costs_uah:
-  - {engine: EQP-0001, colour: colour, format: SRA3, uah: 3.0}
-  - {engine: EQP-0001, colour: black, format: SRA3, uah: 2.0}
-  - {engine: EQP-0001, colour: colour, format: SRA4, uah: 1.5}
-  - {engine: EQP-0001, colour: black, format: SRA4, uah: 1.0}
-  - {engine: EQP-0002, colour: colour, format: SRA3, uah: 1.5, note: 'the Konica is half the Ricoh (the owner: for now)'}
-  - {engine: EQP-0002, colour: black, format: SRA3, uah: 1.0}
-  - {engine: EQP-0002, colour: colour, format: SRA4, uah: 0.75}
-  - {engine: EQP-0002, colour: black, format: SRA4, uah: 0.5}
+  - {engine: EQP-0001, colour: colour, format: SRA3, uah: 3.0, mark: 'грубо, до бухгалтерських документів', source: 'the owner: Ricoh SRA3 colour 3 UAH (321)'}
+  - {engine: EQP-0001, colour: black, format: SRA3, uah: 2.0, mark: 'грубо, до бухгалтерських документів', source: 'the owner: black and white 2 UAH (322)'}
+  - {engine: EQP-0001, colour: colour, format: SRA4, uah: 1.5, mark: 'грубо, до бухгалтерських документів', source: 'the owner: SRA4 is half of SRA3 (321)'}
+  - {engine: EQP-0001, colour: black, format: SRA4, uah: 1.0, mark: 'грубо, до бухгалтерських документів', source: 'the owner: SRA4 is half of SRA3 (321)'}
+  - {engine: EQP-0002, colour: colour, format: SRA3, uah: 1.5, mark: 'грубо, до бухгалтерських документів', source: 'derived - the owner''s rule «Коніка в половину дешевше» (321): half of the Ricoh SRA3 colour'}
+  - {engine: EQP-0002, colour: black, format: SRA3, uah: 1.0, mark: 'грубо, до бухгалтерських документів', source: 'derived - the owner''s rule «Коніка в половину дешевше» (321): half of the Ricoh SRA3 black'}
+  - {engine: EQP-0002, colour: colour, format: SRA4, uah: 0.75, mark: 'грубо, до бухгалтерських документів', source: 'derived - the Konica rule and the SRA4 half rule (321)'}
+  - {engine: EQP-0002, colour: black, format: SRA4, uah: 0.5, mark: 'грубо, до бухгалтерських документів', source: 'derived - the Konica rule and the SRA4 half rule (321)'}
 not_yet:
   - the equipment models of the binder, stapler, booklet maker, guillotine, cutter and creasing machine (the owner later)
   - the real costs from the accounting documents (the owner scans them later)
