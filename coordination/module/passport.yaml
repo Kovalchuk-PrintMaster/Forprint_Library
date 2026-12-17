@@ -5,7 +5,7 @@ schema_version: forprint_module_passport_v0_2
 module_id: forprint_library
 name_uk: Бібліотека — канонічні сутності й спільні стандарти
 language: uk
-updated_on: '2026-11-30'
+updated_on: '2026-12-17'
 goal:
   text_uk: >-
     Одне джерело правди про те, «що» є в друкарні: матеріали, операції, продукти й варіанти, бланк замовлення,
@@ -56,10 +56,10 @@ functions:
     sources: [K340, K115]
   - id: LIB-ORDER-FORM
     name_uk: Бланк замовлення з ревізіями — шлюз перевіряє кожен пакет за ним
-    state: planned
-    reason_uk: крок дорожньої карти бібліотеки; потрібен боту для розмови полями бланка
+    state: in_development
+    reason_uk: ревізія 1 (catalog/forms/order_form.yaml, draft) - спільний набір полів реєстру, бланка бота й запиту калькулятора; на огляді аналітикині, далі реєстр і бот переходять на форму за планом Обліку
     basis: agreed
-    sources: [K109]
+    sources: [K109, K111, K132]
   - id: LIB-CONTRACTS-MOVE
     name_uk: Моделі контрактів і заготовки contracts/placeholders — до реєстру контрактів
     state: planned
