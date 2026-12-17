@@ -1,0 +1,54 @@
+schema_version: forprint_library_form_v0_1
+form_id: order_form
+form_revision: 1
+status: draft  # accepted only after the analyst's review; a change is a new revision, never an edit (K97, K340)
+title_uk: Форма замовлення - одна для всіх модулів
+owner_module: forprint_library
+basis:
+  - K109 (the order form lives in the library - one form with revisions for every module; the gateway checks every package against it)
+  - K111 (the operations register owns the orders; every module writes its part)
+  - K132 (clients only in the register - the form carries a reference, never a person)
+  - K482 (the price is the calculator's - the form has no price)
+  - the plan of BP-Keeper 2026-12-17 (the analyst's PASS 12:11, step 1) - revision 1 is the common set of the three field sets that exist today
+sources_snapshot: catalog/forms/order_form_sources_snapshot.yaml
+header:
+  - {id: client_ref, title_uk: Клієнт, kind: reference, note: 'the client card id of the operations register (K132); never a name, phone or e-mail (K117)'}
+  - {id: source_channel, title_uk: Канал, kind: code, note: 'where the order came from (bot, console, phone, office, site)'}
+  - {id: quote_ref, title_uk: Розрахунок, kind: reference, note: 'the calculation_id of the calculator (calculator.engine_quote)'}
+line:
+  - id: product
+    title_uk: Товар
+    kind: reference
+    note: the library product template (business_card, sticker, ...)
+  - id: variant_id
+    title_uk: Тип
+    kind: reference
+    note: a ready variant of the library (BCV-..., SKV-...); its parameters are the defaults
+  - id: sides
+    title_uk: Сторони
+    kind: code
+    values: ['4+0', '4+4']
+    note: only for a product without a variant that sets the sides (for business cards the variant holds them, 16.12)
+  - id: run
+    title_uk: Тираж
+    kind: integer
+    suggested_default: 100  # ПРИПУЩЕННЯ, as in the bot blank, until the owner names it
+  - id: wanted_date
+    title_uk: Дата
+    kind: date_or_code
+    values: [nearest]
+    suggested_default: nearest  # ПРИПУЩЕННЯ
+  - id: layout
+    title_uk: Макет
+    kind: code
+    values: [ready, design, later]
+    suggested_default: later  # ПРИПУЩЕННЯ
+  - id: payment_form
+    title_uk: Оплата
+    kind: code
+    values: [cash, card, invoice]
+    note: the codes of the operations register main c6aa595 (payment forms accepted and merged by the accounting line); cash on delivery is a source mark on cash, not a fourth form
+not_in_the_form:
+  - the price (the calculator, K482)
+  - the contacts of people (the register, K117, K360)
+  - the 1C statuses and items (the accounting, K363, K219)

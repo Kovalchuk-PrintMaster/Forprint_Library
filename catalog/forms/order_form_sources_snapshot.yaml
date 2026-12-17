@@ -1,0 +1,24 @@
+schema_version: forprint_library_form_sources_snapshot_v0_1
+form_id: order_form
+form_revision: 1
+read_on: '2026-12-17'
+note: >-
+  The field sets of the modules as they were read (read only, K20, K92) when revision 1 was made. The test holds the form
+  equal to this snapshot; a module that changes its fields makes this snapshot (and maybe a new form revision) a review item.
+sources:
+  operations_register_draft:
+    repository: forprint_operations_control_registry
+    commit: c6aa595
+    place: DRAFT_FIELDS of the register procedures
+    fields: [product, variant_id, sides, run, wanted_date, layout, payment_form]
+    payment_forms: [cash, card, invoice]
+  telegram_bot_blank:
+    repository: telegram_bot
+    commit: daeb9b5
+    place: the order blank flow config (business_card and sticker)
+    fields: [variant_id, run, wanted_date, layout, payment_form]
+    layout_values: [ready, design, later]
+  calculator_request:
+    repository: forprint_system_blueprint
+    place: the calculator engine quote contract draft (calculator.engine_quote.v0_1)
+    fields: [form, product_template, ready_variant, parameters, runs, wanted_date, order_date, client_account_id]
