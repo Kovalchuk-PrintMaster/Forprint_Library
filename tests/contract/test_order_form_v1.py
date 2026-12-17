@@ -56,3 +56,10 @@ def test_the_form_carries_no_price_and_no_person() -> None:
     ids = {field["id"] for field in form["line"] + form["header"]}
     assert not ids & {"price", "amount", "phone", "email", "name", "contact"}
     assert {"client_ref", "quote_ref"} <= ids
+
+
+def test_the_vat_wish_is_order_level_and_only_for_an_invoice() -> None:
+    form = _load(FORM)
+    header = {field["id"]: field for field in form["header"]}
+    assert header["invoice_vat_wish"]["applies_when"] == {"payment_form": "invoice"}
+    assert "invoice_vat_wish" not in {field["id"] for field in form["line"]}

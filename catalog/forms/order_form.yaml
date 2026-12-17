@@ -21,10 +21,11 @@ header:
     kind: code
     values: [cash, card, invoice]
     note: one payer per order, so the payment form belongs to the whole order, not to a line (the analyst's review 2026-12-17); the codes of the operations register main c6aa595; cash on delivery is a source mark on cash, not a fourth form
-  - id: vat_invoice_wanted
+  - id: invoice_vat_wish
     title_uk: Рахунок з ПДВ
     kind: boolean
-    note: the client's wish for an invoice with VAT (owner words 322) - which company issues it is chosen by the accountant in the card, never automatically; no VAT is computed here (K160)
+    applies_when: {payment_form: invoice}
+    note: the client's wish for an invoice with VAT (owner words 322), only for payment_form invoice - which company issues it is chosen by the accountant in the card, never automatically; no VAT is computed here (K160)
 line:
   - id: product
     title_uk: Товар
