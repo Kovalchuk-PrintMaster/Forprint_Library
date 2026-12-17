@@ -24,21 +24,28 @@ def test_the_form_has_an_id_a_revision_and_its_basis() -> None:
     assert any(item.startswith("K109") for item in form["basis"])
 
 
-def test_the_line_fields_are_exactly_the_register_draft_fields() -> None:
+# one payer per order: in the header, not in a line (the analyst 2026-12-17)
+ORDER_LEVEL = {"payment_form"}
+
+
+def test_the_register_draft_fields_are_the_line_plus_the_order_level_fields() -> None:
     form, snapshot = _load(FORM), _load(SNAPSHOT)
     line = [field["id"] for field in form["line"]]
-    assert line == snapshot["sources"]["operations_register_draft"]["fields"]
+    header = {field["id"] for field in form["header"]}
+    draft = snapshot["sources"]["operations_register_draft"]["fields"]
+    assert line == [name for name in draft if name not in ORDER_LEVEL]
+    assert ORDER_LEVEL <= header
 
 
 def test_every_bot_blank_field_is_a_form_field() -> None:
     form, snapshot = _load(FORM), _load(SNAPSHOT)
-    line = {field["id"] for field in form["line"]}
-    assert set(snapshot["sources"]["telegram_bot_blank"]["fields"]) <= line
+    ids = {field["id"] for field in form["line"] + form["header"]}
+    assert set(snapshot["sources"]["telegram_bot_blank"]["fields"]) <= ids
 
 
 def test_the_coded_values_match_the_modules() -> None:
     form, snapshot = _load(FORM), _load(SNAPSHOT)
-    fields = {field["id"]: field for field in form["line"]}
+    fields = {field["id"]: field for field in form["line"] + form["header"]}
     sources = snapshot["sources"]
     assert fields["payment_form"]["values"] == sources["operations_register_draft"]["payment_forms"]
     assert fields["layout"]["values"] == sources["telegram_bot_blank"]["layout_values"]

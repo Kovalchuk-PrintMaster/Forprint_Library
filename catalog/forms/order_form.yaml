@@ -10,11 +10,21 @@ basis:
   - K132 (clients only in the register - the form carries a reference, never a person)
   - K482 (the price is the calculator's - the form has no price)
   - the plan of BP-Keeper 2026-12-17 (the analyst's PASS 12:11, step 1) - revision 1 is the common set of the three field sets that exist today
+  - the analyst's review 2026-12-17 - the payment form and the VAT invoice wish are order-level (header); the form becomes accepted only after an independent GPT review (all modules read it)
 sources_snapshot: catalog/forms/order_form_sources_snapshot.yaml
 header:
   - {id: client_ref, title_uk: Клієнт, kind: reference, note: 'the client card id of the operations register (K132); never a name, phone or e-mail (K117)'}
   - {id: source_channel, title_uk: Канал, kind: code, note: 'where the order came from (bot, console, phone, office, site)'}
   - {id: quote_ref, title_uk: Розрахунок, kind: reference, note: 'the calculation_id of the calculator (calculator.engine_quote)'}
+  - id: payment_form
+    title_uk: Оплата
+    kind: code
+    values: [cash, card, invoice]
+    note: one payer per order, so the payment form belongs to the whole order, not to a line (the analyst's review 2026-12-17); the codes of the operations register main c6aa595; cash on delivery is a source mark on cash, not a fourth form
+  - id: vat_invoice_wanted
+    title_uk: Рахунок з ПДВ
+    kind: boolean
+    note: the client's wish for an invoice with VAT (owner words 322) - which company issues it is chosen by the accountant in the card, never automatically; no VAT is computed here (K160)
 line:
   - id: product
     title_uk: Товар
@@ -43,11 +53,6 @@ line:
     kind: code
     values: [ready, design, later]
     suggested_default: later  # ПРИПУЩЕННЯ
-  - id: payment_form
-    title_uk: Оплата
-    kind: code
-    values: [cash, card, invoice]
-    note: the codes of the operations register main c6aa595 (payment forms accepted and merged by the accounting line); cash on delivery is a source mark on cash, not a fourth form
 not_in_the_form:
   - the price (the calculator, K482)
   - the contacts of people (the register, K117, K360)
