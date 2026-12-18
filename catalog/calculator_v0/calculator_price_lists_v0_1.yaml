@@ -1,7 +1,7 @@
 schema_version: forprint_calculator_price_lists_v0_1
 title_uk: Прайси калькулятора v0 - синтетика зі sborka
 status: synthetic_v0
-revision: r4 (2026-11-30 - OPS-0012..0014 from the analyst's notes, СИНТЕТИКА, the analyst's front 37 item 4; r3 - 2026-11-29 - LEV-0003 the derived point at 500 sheets; r2 - LEV-0002 hidden and off for digital, K254)
+revision: r5 (2026-12-18 - name_uk of the materials, prints and coatings of the shown business card variants and MAT-0106 offered in options, the analyst 19:49; r4 - 2026-11-30 - OPS-0012..0014 from the analyst's notes, СИНТЕТИКА, the analyst's front 37 item 4; r3 - 2026-11-29 - LEV-0003 the derived point at 500 sheets; r2 - LEV-0002 hidden and off for digital, K254)
 mark: СИНТЕТИКА (K73) - числа зі sborka, доки немає наших (K204); не ціни для клієнтів
 authority: PROPOSAL_DATA - the calculator's start data for the engine tests (the narrow scope Work Front, stage N1); grants nothing
 prepared_on: '2026-11-28'
@@ -72,8 +72,8 @@ materials:
     - {id: 'MAT-0005', name: 'Крейд МАТ 170', family: 'Крейд МАТ', density_gsm: 170, unit: 'sheet_sborka_digital', base_uah: 3.96, source: 'sborka material 25'}
     - {id: 'MAT-0006', name: 'Крейд МАТ 200', family: 'Крейд МАТ', density_gsm: 200, unit: 'sheet_sborka_digital', base_uah: 4.62, source: 'sborka material 26'}
     - {id: 'MAT-0007', name: 'Крейд МАТ 250', family: 'Крейд МАТ', density_gsm: 250, unit: 'sheet_sborka_digital', base_uah: 5.69, source: 'sborka material 27'}
-    - {id: 'MAT-0008', name: 'Крейд МАТ 300', family: 'Крейд МАТ', density_gsm: 300, unit: 'sheet_sborka_digital', base_uah: 6.9, source: 'sborka material 28'}
-    - {id: 'MAT-0009', name: 'Крейд МАТ 350', family: 'Крейд МАТ', density_gsm: 350, unit: 'sheet_sborka_digital', base_uah: 8.25, source: 'sborka material 29'}
+    - {id: 'MAT-0008', name: 'Крейд МАТ 300', name_uk: 'Крейдований матовий папір, 300 г', family: 'Крейд МАТ', density_gsm: 300, unit: 'sheet_sborka_digital', base_uah: 6.9, source: 'sborka material 28'}
+    - {id: 'MAT-0009', name: 'Крейд МАТ 350', name_uk: 'Крейдований матовий папір, 350 г', family: 'Крейд МАТ', density_gsm: 350, unit: 'sheet_sborka_digital', base_uah: 8.25, source: 'sborka material 29'}
     - {id: 'MAT-0010', name: 'Офсет 80', family: 'Офсет', density_gsm: 80, unit: 'sheet_sborka_digital', base_uah: 2.05, source: 'sborka material 32'}
     - {id: 'MAT-0011', name: 'Офсет 100', family: 'Офсет', density_gsm: 100, unit: 'sheet_sborka_digital', base_uah: 2.95, source: 'sborka material 33'}
     - {id: 'MAT-0012', name: 'Офсет 120', family: 'Офсет', density_gsm: 120, unit: 'sheet_sborka_digital', base_uah: 3.56, source: 'sborka material 34'}
@@ -85,7 +85,7 @@ materials:
     - {id: 'MAT-0018', name: 'Stardream dolomite 285', family: 'Stardream dolomite', density_gsm: 285, unit: 'sheet_sborka_digital', base_uah: 68.1, source: 'sborka material 40'}
     - {id: 'MAT-0019', name: 'Stardream quartz 285', family: 'Stardream quartz', density_gsm: 285, unit: 'sheet_sborka_digital', base_uah: 61.62, source: 'sborka material 41'}
     - {id: 'MAT-0020', name: 'Stardream opal 285', family: 'Stardream opal', density_gsm: 285, unit: 'sheet_sborka_digital', base_uah: 61.62, source: 'sborka material 42'}
-    - {id: 'MAT-0021', name: 'Льон icelite 300', family: 'Льон icelite', density_gsm: 300, unit: 'sheet_sborka_digital', base_uah: 29.21, source: 'sborka material 44'}
+    - {id: 'MAT-0021', name: 'Льон icelite 300', name_uk: 'Дизайнерський папір «льон», 300 г', family: 'Льон icelite', density_gsm: 300, unit: 'sheet_sborka_digital', base_uah: 29.21, source: 'sborka material 44'}
     - {id: 'MAT-0022', name: 'SplendorGel avorio 300', family: 'SplendorGel avorio', density_gsm: 300, unit: 'sheet_sborka_digital', base_uah: 28.39, source: 'sborka material 47'}
     - {id: 'MAT-0023', name: 'Tintoretto gesso 300', family: 'Tintoretto gesso', density_gsm: 300, unit: 'sheet_sborka_digital', base_uah: 38.11, source: 'sborka material 50'}
     - {id: 'MAT-0024', name: 'Tintoretto crema 300', family: 'Tintoretto crema', density_gsm: 300, unit: 'sheet_sborka_digital', base_uah: 38.11, source: 'sborka material 51'}
@@ -128,7 +128,7 @@ materials:
     - {id: 'MAT-0061', name: 'Flora anice calla 350', family: 'Flora anice calla', density_gsm: 350, unit: 'sheet_sborka_digital', base_uah: 48.65, source: 'sborka material 100'}
     - {id: 'MAT-0062', name: 'Splendorlux metal 250', family: 'Splendorlux metal', density_gsm: 250, unit: 'sheet_sborka_digital', base_uah: 81.09, source: 'sborka material 101'}
     - {id: 'MAT-0063', name: 'Sirio color bruno 290', family: 'Sirio color bruno', density_gsm: 290, unit: 'sheet_sborka_digital', base_uah: 51.91, source: 'sborka material 105'}
-    - {id: 'MAT-0064', name: 'Крафт 275', family: 'Крафт', density_gsm: 275, unit: 'sheet_sborka_digital', base_uah: 16.23, source: 'sborka material 119'}
+    - {id: 'MAT-0064', name: 'Крафт 275', name_uk: 'Крафт-картон, 275 г', family: 'Крафт', density_gsm: 275, unit: 'sheet_sborka_digital', base_uah: 16.23, source: 'sborka material 119'}
     - {id: 'MAT-0065', name: 'Крейд МАТ 80', family: 'Крейд МАТ', density_gsm: 80, unit: 'sheet_sborka_digital', base_uah: 1.97, source: 'sborka material 120'}
     - {id: 'MAT-0066', name: 'Крейд ГЛ 80', family: 'Крейд ГЛ', density_gsm: 80, unit: 'sheet_sborka_digital', base_uah: 1.97, source: 'sborka material 121'}
     - {id: 'MAT-0067', name: 'Офсетний з просічками', family: 'Офсетний з просічками', density_gsm: null, unit: 'sheet_sborka_digital', base_uah: 10.79, source: 'sborka material 122'}
@@ -170,25 +170,26 @@ materials:
     - {id: 'MAT-0103', name: 'Tintoretto Angora WS', family: 'Tintoretto Angora WS', density_gsm: null, unit: 'sheet_sborka_digital', base_uah: 38.61, source: 'sborka material 234'}
     - {id: 'MAT-0104', name: 'Waterproof White', family: 'Waterproof White', density_gsm: null, unit: 'sheet_sborka_digital', base_uah: 44.78, source: 'sborka material 236'}
     - {id: 'MAT-0105', name: 'Woodstock Betulla', family: 'Woodstock Betulla', density_gsm: null, unit: 'sheet_sborka_digital', base_uah: 39.38, source: 'sborka material 237'}
-    - {id: 'MAT-0106', name: 'Крейд МАТ 400', family: 'Крейд МАТ', density_gsm: 400, unit: 'sheet_sborka_digital', base_uah: 8.25, source: 'owner words 288 (14.12.2026): the price is the same as for 350 g (MAT-0009) - TEMPORARY, revisit before the first live price list; not a sborka line'}
+    - {id: 'MAT-0106', name: 'Крейд МАТ 400', name_uk: 'Крейдований матовий папір, 400 г', offered_in_options: true, offered_basis: 'K497 (owner words 288, 14.12.2026) - matt lamination for any paper of 300, 350 or 400 g; offered in «Змінити щось» without a ready variant (the analyst 2026-12-18 19:49)', family: 'Крейд МАТ', density_gsm: 400, unit: 'sheet_sborka_digital', base_uah: 8.25, source: 'owner words 288 (14.12.2026): the price is the same as for 350 g (MAT-0009) - TEMPORARY, revisit before the first live price list; not a sborka line'}
 print:
   note: per sheet and side combination; derived as q25 minus the material part of coated matt 350 (8.25)
   items:
-    - {id: 'PRN-0001', name: 'full colour 4+0', what: 'colour, one side', unit: 'sheet_sborka_digital', base_uah: 16.11, source: 'sborka coatings and print, q25 minus the material part of coated matt 350'}
-    - {id: 'PRN-0002', name: 'full colour 4+4', what: 'colour, two sides', unit: 'sheet_sborka_digital', base_uah: 32.22, source: 'sborka coatings and print, q25 minus the material part of coated matt 350'}
+    - {id: 'PRN-0001', name: 'full colour 4+0', name_uk: 'Кольоровий друк з одного боку', what: 'colour, one side', unit: 'sheet_sborka_digital', base_uah: 16.11, source: 'sborka coatings and print, q25 minus the material part of coated matt 350'}
+    - {id: 'PRN-0002', name: 'full colour 4+4', name_uk: 'Кольоровий друк з двох боків', what: 'colour, two sides', unit: 'sheet_sborka_digital', base_uah: 32.22, source: 'sborka coatings and print, q25 minus the material part of coated matt 350'}
     - {id: 'PRN-0003', name: 'black 1+0', what: 'black, one side', unit: 'sheet_sborka_digital', base_uah: 9.51, source: 'sborka coatings and print, q25 minus the material part of coated matt 350'}
     - {id: 'PRN-0004', name: 'black 1+1', what: 'black, two sides', unit: 'sheet_sborka_digital', base_uah: 19.01, source: 'sborka coatings and print, q25 minus the material part of coated matt 350'}
 coatings:
+  none_name_uk: Без ламінації  # «Змінити щось» - no coating (the analyst 2026-12-18 19:49)
   note: lamination per sheet with the print 4+0; setup + rate per sheet fitted on two points (1 and 20 sheets) - ПРИПУЩЕННЯ, a third point would confirm it
   items:
     - {id: 'COT-0001', name: 'gloss 1+0 25 mkm', setup_uah: 5.92, rate_uah_per_sheet: 3.46, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 7'}
-    - {id: 'COT-0002', name: 'gloss 1+1 25 mkm', setup_uah: 1.99, rate_uah_per_sheet: 7.39, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 8'}
+    - {id: 'COT-0002', name: 'gloss 1+1 25 mkm', name_uk: 'Глянцева ламінація з двох боків', setup_uah: 1.99, rate_uah_per_sheet: 7.39, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 8'}
     - {id: 'COT-0003', name: 'matt 1+0 25 mkm', setup_uah: 5.54, rate_uah_per_sheet: 3.84, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 9'}
-    - {id: 'COT-0004', name: 'matt 1+1 25 mkm', setup_uah: 1.25, rate_uah_per_sheet: 8.13, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 10'}
+    - {id: 'COT-0004', name: 'matt 1+1 25 mkm', name_uk: 'Матова ламінація з двох боків', setup_uah: 1.25, rate_uah_per_sheet: 8.13, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 10'}
     - {id: 'COT-0005', name: 'AntiScuff 1+0 25 mkm', setup_uah: 16.87, rate_uah_per_sheet: 11.26, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 28'}
     - {id: 'COT-0006', name: 'AntiScuff 1+1 25 mkm', setup_uah: 4.12, rate_uah_per_sheet: 24.01, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 29'}
     - {id: 'COT-0007', name: 'Soft touch 1+0 25 mkm', setup_uah: 21.1, rate_uah_per_sheet: 16.4, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 30'}
-    - {id: 'COT-0008', name: 'Soft touch 1+1 25 mkm', setup_uah: 2.74, rate_uah_per_sheet: 34.76, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 31'}
+    - {id: 'COT-0008', name: 'Soft touch 1+1 25 mkm', name_uk: 'Оксамитова ламінація (soft-touch) з двох боків', setup_uah: 2.74, rate_uah_per_sheet: 34.76, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 31'}
     - {id: 'COT-0009', name: 'thick film (75 mkm and more) id 51', setup_uah: 44.95, rate_uah_per_sheet: 32.84, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 51'}
     - {id: 'COT-0010', name: 'thick film id 56', setup_uah: 48.07, rate_uah_per_sheet: 37.13, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 56'}
     - {id: 'COT-0011', name: 'thick film id 61', setup_uah: 48.2, rate_uah_per_sheet: 37.32, fit: 'two points - 1 and 20 sheets, ПРИПУЩЕННЯ', source: 'sborka coating 61'}
