@@ -57,25 +57,23 @@ lines:
     layout: {kind: code, required_from: submit, values: [ready, design, later]}
 
 quote_ref_rule:
-  # GPT blocker 1 and the analyst 19:49: what "fresh and own" means
+  # GPT blocker 1; the analyst 2026-12-18 19:49 and 20:12 - status WORKING (her decision (C) with (A) as the fast path)
+  status: WORKING
   shape: '{calculation_id: calc-<16 hex>, runs: [the runs of that calculation], run: the chosen one}'
   own: the line's run is one of quote_ref.runs and the calculation was made for the line's variant_id (ready_variant)
   fresh: >-
-    the calculator's calculation_id is the sha256 of the request (without request_id), the data revisions and the engine
-    commit (calculator_engine pricing_v1 cli._envelope). At submit the register asks the calculator over its socket
-    (K20 - never its data) with the same request {ready_variant: variant_id, runs: quote_ref.runs}; the same
-    calculation_id means the same data and engine - fresh; a different one means the prices may have changed - the line
-    is stale and goes back to the client with the new price (never silently accepted)
-  refused: a calculation_id of another variant, a run outside its runs, or an id the calculator does not reproduce
-  status: >-
-    OPEN - for the analyst (BP-Keeper's check on the real engine 2026-12-18 ~20:10): the same request twice gives the same
-    id; one extra request key (order_date) gives another id; the same request at the calculator mains ae15057 and e88851c
-    gives two ids with the same prices (300 and 900). So the rule above (A) makes every open quote stale at every
-    calculator release, even when no price changed. Options: (A) as written - stale at every release; (B) quote_ref also
-    carries the data revisions, fresh = the same data revisions now (an engine change is taken as price-neutral - a risk);
-    (C) the register keeps the quoted price in its own order record (never in the form, K482), and fresh = the calculator
-    gives the same price for {ready_variant, runs} now. Advice: (C) - it checks what matters to the client (the price)
-    and keeps the form priceless. The request shape for a form quote is fixed to {ready_variant, runs} either way.
+    At submit the register asks the calculator over its socket (K20 - never its data) with the fixed request shape
+    {ready_variant: variant_id, runs: [the line's run]}. (A) the same calculation_id - fresh. (C) otherwise the price:
+    the price the client saw (kept by the register in its draft record - the channel passes it with the calculation;
+    never in this form, K482) against the price the calculator gives now - equal: fresh, the register records the new
+    calculation_id; different, or no seen price: the line is stale and goes back to the client with the new price for
+    confirmation. An engine change without a price change does not make a quote stale.
+  facts: >-
+    BP-Keeper's check on the real engine 2026-12-18 ~20:10: the same request twice gives the same id; one extra request
+    key (order_date) gives another id; the same request at the calculator mains ae15057 and e88851c gives two ids at
+    the same prices (300 and 900) - hence (C) over (A) alone.
+  open: where exactly the register takes the seen price from - the accounting line confirms from its code after Saturday
+  refused: a calculation_id of another variant or a run outside its runs
 
 payments:
   # K574, variant A (the analyst 19:49): the form carries the agreement; the facts are the register's

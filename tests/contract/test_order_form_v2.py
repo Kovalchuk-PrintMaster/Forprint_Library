@@ -184,20 +184,29 @@ def test_quote_ref_must_be_the_lines_own() -> None:
     )  # not in runs
 
 
-def test_freshness_is_the_calculators_reproduction() -> None:
-    """The calculator's id is a hash of the request, the data revisions and the engine: the same
-    request gives the same
-    id while nothing changed; a different id means stale or foreign - never silently accepted."""
+def test_freshness_is_the_id_or_the_seen_price() -> None:
+    """The analyst 20:12 - (C) with (A) as the fast path: the same id - fresh; otherwise the price
+    the client saw (kept by the register) against the price now; equal - fresh, different or
+    unknown - stale."""
     asked = []
 
-    def same(variant: str, runs: list[int]) -> str:
+    def same(variant: str, runs: list[int]) -> dict:
         asked.append((variant, runs))
-        return {"BCV-0001": CALC, "SKV-0001": "calc-fedcba9876543210"}[variant]
+        ids = {"BCV-0001": CALC, "SKV-0001": "calc-fedcba9876543210"}
+        return {"calculation_id": ids[variant], "price_total": 900.0}
 
     assert check.reasons(SUBMIT, recalculate=same) == []
-    assert asked == [("BCV-0001", [100, 500]), ("SKV-0001", [50])]
-    stale = check.reasons(SUBMIT, recalculate=lambda variant, runs: "calc-1111111111111111")
-    assert any("stale or foreign" in r for r in stale)
+    assert asked == [("BCV-0001", [500]), ("SKV-0001", [50])]  # the fixed shape: [the line's run]
+
+    def new_engine(variant: str, runs: list[int]) -> dict:
+        return {"calculation_id": "calc-1111111111111111", "price_total": 900.0}
+
+    seen = {"L1": 900.0, "L2": 900.0}
+    assert check.reasons(SUBMIT, recalculate=new_engine, seen_prices=seen) == []  # same price
+    stale = check.reasons(SUBMIT, recalculate=new_engine, seen_prices={"L1": 850.0, "L2": 900.0})
+    assert len(stale) == 1 and "L1" in stale[0] and "stale" in stale[0]
+    unknown = check.reasons(SUBMIT, recalculate=new_engine)
+    assert len(unknown) == 2  # no seen price - stale, never guessed fresh
 
 
 def test_the_payment_terms_dictionary_is_the_accounting_lines() -> None:
@@ -270,10 +279,12 @@ def test_reviewer_cases_of_the_validator() -> None:
     assert check.reasons(changed(SUBMIT, "lines.0.variant_id", "SKV-0001"))
     draft = changed(DRAFT, "lines.0.quote_ref", {"calculation_id": CALC, "runs": [100], "run": 100})
     draft = changed(draft, "lines.0.run", 100)
-    assert any(
-        "without variant_id" in r for r in check.reasons(draft, recalculate=lambda v, r: CALC)
-    )
+
+    def fresh(variant: str, runs: list[int]) -> dict:
+        return {"calculation_id": CALC, "price_total": 1.0}
+
+    assert any("without variant_id" in r for r in check.reasons(draft, recalculate=fresh))
     bad_first = changed(SUBMIT, "lines.0.quote_ref.run", 100)
     asked = []
-    check.reasons(bad_first, recalculate=lambda v, r: asked.append(v) or CALC)
+    check.reasons(bad_first, recalculate=lambda v, r: asked.append(v) or fresh(v, r))
     assert "SKV-0001" in asked  # a reason on line 1 does not skip the freshness of line 2

@@ -13,8 +13,9 @@ never "fresh". Read only; it changes nothing.
 
 This is the library's reference check of its own form - the gateway (EXTEND of its validator, not a
 second one) and the register call the same schema; this file is what their tests compare against.
-The freshness rule itself is OPEN (the order form r2, quote_ref_rule): `recalculate` is whatever the
-analyst chooses.
+Freshness (the order form r2, quote_ref_rule, WORKING): `recalculate(variant, [run])` returns the
+calculator's {calculation_id, price_total} now; the same id - fresh (A); else the price the client
+saw (`seen_prices[line_id]`, kept by the register) must equal the price now (C).
 """
 
 from __future__ import annotations
@@ -37,7 +38,11 @@ def validator() -> Draft202012Validator:
     return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
-def reasons(package: Any, recalculate: Callable[[str, list[int]], str] | None = None) -> list[str]:
+def reasons(
+    package: Any,
+    recalculate: Callable[[str, list[int]], dict[str, Any]] | None = None,
+    seen_prices: dict[str, float] | None = None,
+) -> list[str]:
     """Every reason to refuse; empty when the package is acceptable at its stage."""
     found = [
         f"schema: {'/'.join(map(str, e.absolute_path)) or '-'}: {e.message}"
@@ -65,9 +70,15 @@ def reasons(package: Any, recalculate: Callable[[str, list[int]], str] | None = 
             found.append(f"line {name}: quote_ref without variant_id")
             continue
         if recalculate is not None:
-            again = recalculate(variant, ref["runs"])
-            if again != ref["calculation_id"]:
-                found.append(f"line {name}: stale or foreign quote - the calculator gives {again}")
+            now = recalculate(variant, [ref["run"]])
+            if now["calculation_id"] == ref["calculation_id"]:
+                continue  # (A) the fast path
+            seen = (seen_prices or {}).get(name)
+            if seen is None or seen != now["price_total"]:
+                found.append(
+                    f"line {name}: stale - the price now is {now['price_total']}, seen {seen};"
+                    " back to the client for confirmation"
+                )
     return found
 
 
