@@ -1,0 +1,9 @@
+schema_version: forprint_library_form_revisions_v0_1
+form_id: order_form
+note: >-
+  The revisions of the order form a consumer may meet (GPT blocker 3; EXTEND of the gateway's contract release and
+  compatibility matrix, contracts/gateway/v0_6). A package names form_id and form_revision; a revision that is not here,
+  or one that is retired, is HOLD (never guessed). Only the analyst moves a revision to accepted, at an exact ref.
+revisions:
+  - {form_revision: 1, file: catalog/forms/order_form.yaml, status: draft, accepts_new_packages: false, note: 'r1 of 2026-12-17 (aeed810) - reviewed by GPT, ACCEPT WITH FIXES; kept as history, never edited'}
+  - {form_revision: 2, file: catalog/forms/order_form_r2.yaml, schema: catalog/forms/order_form_r2.schema.json, status: draft, accepts_new_packages: false, note: 'r2 of 2026-12-18 - until the analyst accepts it at an exact ref no consumer takes it for real orders'}

@@ -1,0 +1,32 @@
+# The order blank in the chat (the plan of the calculator's price v0_2, step 3; the owner §306 item 4):
+# the fields of the register's draft, their titles and the defaults a client who left a field empty
+# gets with «Готово». Defaults are ASSUMPTIONS (easy to change here) until the owner names them.
+schema: order_blank_v0_1
+products:
+  # the analyst 16.12 11:36 item 2: the two products the calculator already has; the calculator's
+  # variant already holds the type and the sides (BCV-0002 «Класична двостороння») - no sides field
+  business_card:
+    fields: [variant_id, run, wanted_date, layout, payment_form]
+    defaults:
+      run: 100
+      wanted_date: nearest
+      layout: later
+  sticker:
+    fields: [variant_id, run, wanted_date, layout, payment_form]
+    defaults:
+      wanted_date: nearest
+      layout: later
+titles:
+  product: Товар
+  variant_id: Тип
+  sides: Сторони
+  run: Тираж
+  wanted_date: Дата
+  layout: Макет
+  payment_form: Оплата
+# how a value is shown; a value missing here is shown as it is (a number, a date)
+shown:
+  wanted_date: {nearest: найближча можлива}
+  layout: {ready: є свій, design: потрібен наш дизайн, later: надам пізніше}
+  # the client's intended payment form - the codes of the plan § 6 (on review; ASSUMPTION until it passes)
+  payment_form: {card_online: карта, cash_on_pickup: готівка при отриманні, cod_np: накладений платіж НП, invoice_vat: рахунок з ПДВ, invoice_no_vat: рахунок без ПДВ}

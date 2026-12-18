@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "forprint_library/catalog/forms/order_form_r2.schema.json",
+  "title": "order_form revision 2 - one order package (the payload of the gateway envelope)",
+  "description": "Closed on every level (GPT blocker 4): an unknown field is refused. Stages: draft < submit < accepted. Other rules (line_id unique, quote_ref.run in quote_ref.runs and equal to the line run, freshness by the calculator) are checked by scripts/forms/validate_order_package_v0_2.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "form_id",
+    "form_revision",
+    "stage",
+    "header",
+    "lines"
+  ],
+  "properties": {
+    "form_id": {
+      "const": "order_form"
+    },
+    "form_revision": {
+      "const": 2
+    },
+    "stage": {
+      "enum": [
+        "draft",
+        "submit",
+        "accepted"
+      ]
+    },
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "client_ref",
+        "source_channel"
+      ],
+      "properties": {
+        "client_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,80}$"
+        },
+        "source_channel": {
+          "enum": [
+            "telegram_bot",
+            "console",
+            "phone",
+            "office",
+            "website"
+          ]
+        },
+        "order_date": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T"
+        },
+        "payment_form": {
+          "enum": [
+            "cash",
+            "card",
+            "invoice"
+          ]
+        },
+        "payment_terms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "prepaid",
+                "on_receipt",
+                "deferral"
+              ]
+            },
+            "days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "deferral"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "days"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "days"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "invoice_vat_wish": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "invoice_vat_wish"
+            ]
+          },
+          "then": {
+            "required": [
+              "payment_form"
+            ],
+            "properties": {
+              "payment_form": {
+                "const": "invoice"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "line_id",
+          "product"
+        ],
+        "properties": {
+          "line_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+          },
+          "product": {
+            "enum": [
+              "business_card",
+              "sticker"
+            ]
+          },
+          "variant_id": {
+            "type": "string",
+            "pattern": "^(BCV|SKV)-[0-9]{4}$"
+          },
+          "run": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "quote_ref": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "calculation_id",
+              "runs",
+              "run"
+            ],
+            "properties": {
+              "calculation_id": {
+                "type": "string",
+                "pattern": "^calc-[0-9a-f]{16}$"
+              },
+              "runs": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 10,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000
+                }
+              },
+              "run": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              }
+            }
+          },
+          "wanted_date": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "const": "nearest"
+              }
+            ]
+          },
+          "layout": {
+            "enum": [
+              "ready",
+              "design",
+              "later"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "stage": {
+            "enum": [
+              "submit",
+              "accepted"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "header": {
+            "required": [
+              "client_ref",
+              "source_channel",
+              "payment_form",
+              "payment_terms"
+            ]
+          },
+          "lines": {
+            "items": {
+              "type": "object",
+              "required": [
+                "line_id",
+                "product",
+                "variant_id",
+                "run",
+                "quote_ref",
+                "wanted_date",
+                "layout"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": {
+            "const": "accepted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "header": {
+            "required": [
+              "order_date"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "header": {
+            "not": {
+              "required": [
+                "order_date"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

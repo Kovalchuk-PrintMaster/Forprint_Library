@@ -1,0 +1,148 @@
+schema_version: forprint_contract_draft_v0_1
+contract_id: calculator.engine_quote.v0_1
+title_uk: Контракт запиту й відповіді рушія калькулятора - чернетка v0
+status: draft_for_review
+engine_reference: 'the examples EXR-001 and EXR-002 are the answers of the calculator''s engine pricing_v1 (Calculator_Engine main 29b709c, test_pricing_v1_engine.py) - the engine is their source'
+mark: >-
+  Основа - рішення K179, K181, K185, K190, K215 і конструктор продукту (розділ 7, редакція 5); поля й приклади - СИНТЕТИКА
+  (K73), числа прикладів - з прайсів v0 (синтетика зі sborka); контракт між модулями - лише після «так» аналітикині (K88)
+authority: PROPOSAL_CONTRACT - a draft between modules (CALCULATOR_ENGINE-H04.G1, H04.G2); the schema itself is written by the calculator in its repository (K92), Blueprint records it in machine/contracts.yaml after the review
+prepared_on: '2026-11-28'
+prepared_by: Claude Code (forprint-ai@s01), Blueprint caretaker - the analyst's front 3 of 2026-11-28 22:15, task 3
+provider: calculator_engine
+consumers: [forprint_operator_console (the page, K172), telegram_bot (through the gateway, K197), website (later, CALC-EMBED-CONTRACT), forprint_operations_control_registry (the calculation snapshot of one_order_entry.v0_1)]
+related_data: [calculator_price_lists_v0_1.yaml, calculator_price_policies_v0_1.yaml, calculator_sheet_geometry_v0_1.yaml, calculator_compatibility_rules_v0_1.yaml, calculator_ready_variants_business_cards_v0_1.yaml]
+human_view: calculator_data_v0_1.md
+rules:
+  - 'ids, never names: every option, material, rule and variant is an internal id (K140, K196); the human text is rendered from the ids at answer time'
+  - 'the engine never fails on a forbidden combination: it answers with blocked options and the rule that blocks them (V7)'
+  - 'every answer names the revisions of the data it used, so a stored calculation can be repeated exactly (one_order_entry.v0_1 keeps the calculation_id)'
+  - 'mode client hides the manager fields; the same call, one switch (K172, K215)'
+  - 'money in UAH with two decimals; the rounding step is a policy (K200), the exact calculated price is kept next to the rounded one (K201)'
+request:
+  request_id: {type: string, required: true, note: 'the caller key; a repeat with the same id returns the same calculation'}
+  form: {form_id: string, form_revision: integer, note: K109}
+  mode: {enum: [client, manager], default: client}
+  channel: {enum: [console, telegram_bot, site, phone, office]}
+  product_template: {type: string, note: 'the library template id (LIB-PRODUCT-MODEL-ENTITIES)'}
+  ready_variant: {type: string, required: false, note: 'BCV-... - its parameters are the defaults, the request may override them (K185)'}
+  parameters: {size_mm: 'w x h', material: MAT-..., print: PRN-..., coating: 'COT-... or null', operations: 'list of OPS-...', parts: 'list, for a product of parts (K177)'}
+  runs: {type: list of integers, note: 'one answer item per run'}
+  wanted_date: {type: date, required: false, note: 'the client''s wanted date; the answer whether it is possible is a person''s (K253); the term ladder LEV-0002 is hidden and off for digital (K254)'}
+  order_date: {type: date-time, note: 'the start of the term clock'}
+  client_account_id: {type: string, required: false, note: 'for the client layer of the policies (K199); never a name'}
+result:
+  request_id: string
+  calculation_id: {type: string, note: 'immutable; the snapshot one_order_entry.v0_1 refers to'}
+  status: {enum: [ok, partly_blocked, out_of_bounds]}
+  data_revisions: {price_lists: string, policies: string, ready_variants: string, equipment: string, geometry: string, compatibility: string}
+  items:
+    type: list
+    item:
+      run: integer
+      billed_run: {type: integer, note: 'the run priced - equals run unless the product''s minimum or its multiples raise it (the owner 2026-12-03, words 79-80; the analyst 01:25); the calculator f552ed8'}
+      term: 'the standard term of the product (K252)'
+      ready_date_from: date
+      ready_date_to: date
+      price_total: {type: decimal, note: rounded}
+      price_exact: {type: decimal, note: before the rounding}
+      price_per_piece: decimal
+      components: {type: list, item: {kind: 'material | print | coating | operation | lever | policy | rounding', ref: 'an id', amount: decimal, note: string}}
+      layout: {engine: EQP-..., sheet_format: FMT-..., per_sheet: integer, orientation: string, grid: 'cols x rows', sheets: integer, waste_sheets: integer, cubes_visible_to_client: boolean}
+      checks: {type: list, item: {rule: 'POL-... (corridor, minimal markup, below cost)', flag: string, needs_confirmation: boolean}}
+      manager_only: {cost: decimal, margin_pct: decimal, comparison: 'sborka, the subcontractors - per run', note: 'absent in mode client'}
+  blocked: {type: list, item: {option: 'an id', rule: 'CMP-... or a geometry rule', text_uk: string}}
+  human_description_uk: string
+  calculation_link: {type: string, note: 'the share link of the calculation (CALC-SCREEN-SHARE-LINK) - what the bot sends with the price, the term and the line of description'}
+  assumptions: {type: list, item: string, note: 'every ПРИПУЩЕННЯ the answer rests on - shown to the manager'}
+  alternatives: {type: list, required: false, note: 'for out_of_bounds - another engine or product that fits'}
+examples:
+  - id: EXR-001
+    title_uk: 'Готовий варіант «Проста, на роздачу» - 100 і 500 шт, стандартний термін, режим менеджера'
+    request: {request_id: REQ-EX-001, form: {form_id: business_card, form_revision: 1}, mode: manager, channel: console, product_template: business_card_90x50, ready_variant: BCV-0001, runs: [100, 500], wanted_date: null, order_date: '2026-12-01T10:00:00+02:00'}
+    result:
+      status: ok
+      data_revisions: {price_lists: calculator_price_lists_v0_1 r2, policies: calculator_price_policies_v0_1 r5, ready_variants: calculator_ready_variants_business_cards_v0_1 r3, equipment: calculator_equipment_and_formats_v0_1 r1, geometry: calculator_sheet_geometry_v0_1 r2, compatibility: calculator_compatibility_rules_v0_1 r1}
+      items:
+        - run: 100
+          billed_run: 100
+          term: 'standard - 2-3 working days (K252)'
+          ready_date_from: '2026-12-03'
+          ready_date_to: '2026-12-04'
+          components:
+            - {kind: material, ref: MAT-0008, amount: 34.50, note: '5 sheets x 6.90 - our layout 24 per sheet with the reserve (LAY-0001, K251), coated 300 g (K243)'}
+            - {kind: print, ref: PRN-0001, amount: 80.55, note: '5 sheets x 16.11'}
+            - {kind: lever, ref: LEV-0004, amount: -1.47, note: 'the volume curve of business cards at 5 sheets, factor 0.9872 -> base 113.58'}
+            - {kind: lever, ref: LEV-0001, amount: 113.58, note: 'x2 of the base 113.58 = 227.16'}
+            - {kind: policy, ref: POL-0004, amount: 48.99, note: 'COR-0001 - business cards up to 300 pcs, 3 to 4 x sborka; sborka''s 300 g card is 92.05 (25 per sheet, 4 sheets) -> the floor 276.15'}
+            - {kind: rounding, ref: POL-0003, amount: 23.85, note: 'step 50, up only near the floor -> 300.00 (EX-0307)'}
+          price_exact: 276.15
+          price_total: 300.00
+          price_per_piece: 3.00
+          layout: {engine: EQP-0001, sheet_format: FMT-0002, per_sheet: 24, orientation: as_is, grid: '3 x 8', sheets: 5, reserve_pieces: 20, cubes_visible_to_client: false}
+          checks: [{rule: POL-0004, flag: raised_to_floor, needs_confirmation: false}, {rule: POL-0005, flag: 'issued - markup 164.1 % >= 50 %', needs_confirmation: false}]
+          manager_only: {cost: 113.58, margin_pct: 164.1, comparison: {sborka_300g_synthetic: 92.05, fastprint_350g: 186.00, wolf_96_350g: 302.00, note: 'sborka''s 300 g card is not captured - its own rates on 4 sheets (ПРИПУЩЕННЯ)'}}
+        - run: 500
+          billed_run: 500
+          term: 'standard - 2-3 working days (K252)'
+          ready_date_from: '2026-12-03'
+          ready_date_to: '2026-12-04'
+          components:
+            - {kind: material, ref: MAT-0008, amount: 144.90, note: '21 sheets x 6.90 (504 / 24, LAY-0001)'}
+            - {kind: print, ref: PRN-0001, amount: 338.31, note: '21 sheets x 16.11'}
+            - {kind: lever, ref: LEV-0004, amount: -42.76, note: 'the volume curve of business cards, factor 0.9115 (the 20-sheet step) -> base 440.45'}
+            - {kind: lever, ref: LEV-0001, amount: 440.45, note: 'x2 = 880.90'}
+            - {kind: rounding, ref: POL-0003, amount: 19.10, note: 'step 50 -> 900.00'}
+          price_exact: 880.90
+          price_total: 900.00
+          price_per_piece: 1.80
+          layout: {engine: EQP-0001, sheet_format: FMT-0002, per_sheet: 24, orientation: as_is, grid: '3 x 8', sheets: 21, reserve_pieces: 4, cubes_visible_to_client: false}
+          checks: [{rule: POL-0004, flag: in_corridor, needs_confirmation: false}]
+          manager_only: {cost: 440.45, margin_pct: 104.3, comparison: {sborka_350g: 444.09, fastprint_350g: 384.00, wolf_500_350g: 565.00}}
+      blocked: []
+      human_description_uk: 'Візитки 90 × 50 мм, крейдований матовий 300 г, друк з одного боку, без покриття. 100 шт — 300 грн, 500 шт — 900 грн. Готові за 2–3 робочі дні — 3–4 грудня.'
+      calculation_link: 'https://console.forprint.net.ua/calc/<calculation_id> (the share link, CALC-SCREEN-SHARE-LINK)'
+      assumptions: ['the cost uses sborka''s rates on our layout - our own cost comes from the 1C batches (K204)', 'the reserve rule - at least 4 spare pieces (ПРИПУЩЕННЯ of the analyst, a parameter)', 'the term counts 2-3 working days from the order date']
+  - id: EXR-002
+    title_uk: 'Кути на тонкому папері - опцію заблоковано, ціна без неї'
+    request: {request_id: REQ-EX-002, mode: client, channel: telegram_bot, product_template: business_card_90x50, parameters: {size_mm: '90 x 50', material: MAT-0003, print: PRN-0001, coating: null, operations: [OPS-0001]}, runs: [100], wanted_date: null, order_date: '2026-12-01T10:00:00+02:00'}
+    result:
+      status: partly_blocked
+      items:
+        - run: 100
+          billed_run: 100
+          term: 'standard - 2-3 working days (K252)'
+          ready_date_from: '2026-12-03'
+          ready_date_to: '2026-12-04'
+          components:
+            - {kind: material, ref: MAT-0003, amount: 15.40, note: '5 sheets x 3.08'}
+            - {kind: print, ref: PRN-0001, amount: 80.55, note: '5 sheets x 16.11'}
+            - {kind: lever, ref: LEV-0004, amount: -1.23, note: 'the volume curve at 5 sheets -> base 94.72'}
+            - {kind: lever, ref: LEV-0001, amount: 94.72, note: 'x2 = 189.44'}
+            - {kind: policy, ref: POL-0004, amount: 40.87, note: 'COR-0001 - 3 x sborka 76.77 (130 g, 4 sheets) = 230.31'}
+            - {kind: rounding, ref: POL-0003, amount: 19.69, note: 'step 50, up only near the floor -> 250.00 (EX-0307)'}
+          price_exact: 230.31
+          price_total: 250.00
+          price_per_piece: 2.50
+          layout: {engine: EQP-0001, sheet_format: FMT-0002, per_sheet: 24, orientation: as_is, grid: '3 x 8', sheets: 5, reserve_pieces: 20, cubes_visible_to_client: false}
+          checks: [{rule: POL-0004, flag: raised_to_floor, needs_confirmation: false}]
+      blocked:
+        - {option: OPS-0001, rule: CMP-0001, text_uk: 'Кути заокруглюємо на папері від 200 г — на тоншому вони мнуться. Оберіть щільніший папір або без кутів.'}
+      human_description_uk: 'Візитки 90 × 50 мм на тонкому крейдованому папері 130 г, друк з одного боку — 100 шт за 250 грн, готові 3–4 грудня. Заокруглені кути на такому папері не робимо.'
+      assumptions: ['the threshold of 200 g for corners is an ПРИПУЩЕННЯ (CMP-0001)']
+  - id: EXR-003
+    title_uk: 'Плакат 340 × 500 - поза межами аркуша, пропозиція широкоформату'
+    request: {request_id: REQ-EX-003, mode: client, channel: console, product_template: sheet_product, parameters: {size_mm: '340 x 500', material: MAT-0008, print: PRN-0001, coating: null, operations: []}, runs: [10], terms: [3d], order_date: '2026-12-01T10:00:00+02:00'}
+    result:
+      status: out_of_bounds
+      items: []
+      blocked:
+        - {option: 'size 340 x 500', rule: 'geometry out_of_bounds (calculator_sheet_geometry_v0_1.yaml, GEO-020)', text_uk: 'Такий розмір не вміщується на аркуш нашої цифрової машини (найбільше поле друку 323 × 480 мм).'}
+      alternatives:
+        - {engine: EQP-0003, product: wide format on WFM-0001, note: '0.17 m² each; priced by a separate request on the roll (K214) - the minimal area of a wide-format order is not captured (ПРИПУЩЕННЯ)'}
+      human_description_uk: 'Плакат 340 × 500 мм не друкуємо на аркуші — можемо надрукувати його широкоформатним друком.'
+      assumptions: []
+open_points:
+  - 'closed 2026-11-29 00:25 (the analyst, answer 2): near the corridor floor the rounding goes up only (EX-0307); EXR-002 shows 300.00'
+  - 'the ready date: the standard term in working days (K252); the cut-off hour and the faster date on request (K253, temporarily not closed) - the technical card N3'
+  - 'the manager fields in the bot - for the owner only (the analyst 2026-11-29 00:25, answer 5, working)'

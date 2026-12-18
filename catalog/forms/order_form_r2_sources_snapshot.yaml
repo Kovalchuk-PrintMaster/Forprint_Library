@@ -1,0 +1,44 @@
+schema_version: forprint_library_form_sources_snapshot_v0_2
+form_id: order_form
+form_revision: 2
+read_on: '2026-12-18'
+note: >-
+  GPT blocker 8: the exact ref, path and digest of the three sources the mapping of r2 was made against, and their
+  pinned copies in catalog/forms/sources/r2/ (read only, K20, K92); the test reads the copies, never a live repository.
+  A module that changes its fields makes a new snapshot (and maybe a new form revision) a review item.
+sources:
+  operations_register_draft:
+    repository: forprint_operations_control_registry
+    commit: c6aa595f3b07334a0547759b174637a0f2f3c2c3
+    path: app/forprint_operations_control_registry/service/procedures.py
+    file_sha256: 2690142c3a398ec2c9ea8211b1ba7badb70037af6ba261421bf7abe8c53ef825
+    copy: catalog/forms/sources/r2/operations_register__draft_fields_line_788.txt  # the one line DRAFT_FIELDS (line 788), not the whole file
+    copy_sha256: 14f3b8ab4f26c45c2ab612899e4c1419fec6c5a554dfc3f37c28d1443724a467
+  telegram_bot_blank:
+    repository: telegram_bot
+    commit: 9920dee4ab4fbe888c8948b8465977c7c9cde544
+    path: config/flows/order_blank_v0_1.yaml
+    file_sha256: 7dd85492d7eb4adb6924c2f419264186187b029da9fea4c173f9c5cb54384982
+    copy: catalog/forms/sources/r2/telegram_bot__order_blank_v0_1.yaml
+    copy_sha256: 7dd85492d7eb4adb6924c2f419264186187b029da9fea4c173f9c5cb54384982
+  calculator_request:
+    repository: forprint_system_blueprint
+    commit: ee082ad3f3838a9dfc18b8e90d3cd3083820546c
+    path: coordination/roadmaps/direction/calculator_engine_result_contract_v0_1.yaml
+    file_sha256: 15d0a6eb33329a901fad9c7e19d7e9919b623bc5006cad6f2ddf62691007c923
+    copy: catalog/forms/sources/r2/blueprint__calculator_engine_result_contract_v0_1.yaml
+    copy_sha256: 15d0a6eb33329a901fad9c7e19d7e9919b623bc5006cad6f2ddf62691007c923
+    known_gap: 'EXR-001 still sends form_id business_card - the fix to order_form goes with the r2 train in Blueprint (the analyst 15:38)'
+mapping:
+  # form field -> the field of each source (null - the source does not carry it; the rule is in order_form_r2.yaml)
+  - {form: lines.product, register: product, bot: null, calculator: product_template}
+  - {form: lines.variant_id, register: variant_id, bot: variant_id, calculator: ready_variant}
+  - {form: lines.run, register: run, bot: run, calculator: runs}
+  - {form: lines.wanted_date, register: wanted_date, bot: wanted_date, calculator: wanted_date}
+  - {form: lines.layout, register: layout, bot: layout, calculator: null}
+  - {form: header.payment_form, register: payment_form, bot: payment_form, calculator: null}
+  - {form: lines.quote_ref, register: null, bot: null, calculator: calculation_id}
+  - {form: header.client_ref, register: null, bot: null, calculator: client_account_id}
+  - {form: header.order_date, register: null, bot: null, calculator: order_date}
+not_mapped:
+  sides: 'the register''s draft has it for a product without a variant of sides; business cards take the sides from the variant (16.12) - r2 has no such product in the first slice (K123), so sides is not a form field of r2'

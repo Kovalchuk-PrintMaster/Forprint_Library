@@ -1,0 +1,1 @@
+DRAFT_FIELDS = ("product", "variant_id", "sides", "run", "wanted_date", "layout", "payment_form")

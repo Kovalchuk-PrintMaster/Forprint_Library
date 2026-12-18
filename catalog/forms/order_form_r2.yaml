@@ -1,0 +1,85 @@
+schema_version: forprint_library_form_v0_2
+form_id: order_form
+form_revision: 2
+status: draft  # accepted only by the analyst at an exact ref after the consumers' check (the accounting line) and the synthetic fixtures (BP-Checks)
+title_uk: Форма замовлення, ревізія 2 - одна для всіх модулів
+owner_module: forprint_library
+supersedes: null  # r1 (catalog/forms/order_form.yaml) stays as it was - a draft never accepted; r2 is a new revision, not an edit (K97, K340)
+basis:
+  - K109 (the order form lives in the library with revisions; the gateway checks every package against it)
+  - K111 (the operations register owns the orders), K132 (clients only in the register), K20 (no module reads another's data)
+  - K482 (the price is the calculator's - no price, no sum in the form)
+  - K123 (the first slice - ready variants only - business cards and three stickers)
+  - K563, K570 (payment terms agreed while the order is made; Nova Poshta unpaid - «Відвантажено, очікує оплату»)
+  - K574 (§337 - mixed payments and two payers happen; the facts of payments are records of the register, not the form)
+  - the GPT review of r1 (ACCEPT WITH FIXES) and the analyst's reconciliation 2026-12-18 15:38 (blockers 1-5, 8; 7, 9 wanted)
+  - BP-Keeper's plan r2 (2026-12-18) and the analyst's PASS-WITH-FIXES 19:49
+schema: catalog/forms/order_form_r2.schema.json  # the closed instance contract - no unknown field on any level
+sources_snapshot: catalog/forms/order_form_r2_sources_snapshot.yaml
+
+envelope:
+  # EXTEND of the gateway envelope (forprint_integration_gateway models/envelope.py IntegrationRequest, L0 27.09): the
+  # package of an order is its payload; contract_id = form_id, contract_version = form_revision. Until the gateway is
+  # built (TD-123, not before 2027-01-31) the register checks the payload against the schema at submit.
+  contract_id: order_form
+  contract_version_field: form_revision
+  idempotency: the register's entry key of an order (order_entry_keys) - a repeat of the same package finds its order
+
+stages:
+  # the same instance grows through the stages; the schema requires more at each one
+  draft: the bot or the console collects - lines may be incomplete; no quote_ref, no payment yet
+  submit: the client confirmed - every line has variant_id, run and quote_ref; payment_form and payment_terms are set
+  accepted: the register accepted it - order_date is set by the register (Kyiv time), the client never sends it
+
+header:
+  client_ref: {kind: reference, required_from: draft, rule: 'one opaque card reference of the register (K132, K20); payers are payers of this card (K414); two different clients for one order - HOLD to a person (the analyst 19:49, open question no. 118)'}
+  source_channel: {kind: code, required_from: draft, values: [telegram_bot, console, phone, office, website], rule: 'a closed list; the register''s own list is checked by the accounting line after Saturday'}
+  order_date: {kind: date-time, required_from: accepted, rule: 'set by the register at submit, Kyiv time; a package that sends it before accepted is refused'}
+  payment_form: {kind: code, required_from: submit, values: [cash, card, invoice], rule: 'the way agreed while the order is made - not a fact of payment (K545, K574)'}
+  payment_terms:
+    kind: object
+    required_from: submit
+    owner_of_dictionary: this form (K109) - the register reads the dictionary from here
+    fields:
+      kind: {values: [prepaid, on_receipt, deferral], source: 'the accounting line''s plan K563 (the analyst''s PASS 14:11)'}
+      days: {kind: integer, rule: 'working days, 1..90, required only for deferral, absent otherwise'}
+  invoice_vat_wish: {kind: boolean, required_from: null, applies_when: {payment_form: invoice}, rule: 'the client''s wish for an invoice with VAT; which company issues it is chosen by the accountant (K160)'}
+
+lines:
+  limit: {min: 1, max: 50}  # the analyst 19:49 - a bound on the number of lines
+  fields:
+    line_id: {kind: string, required_from: draft, rule: 'stable, unique within the order (GPT item 5); 1..40 characters of letters, digits, _ and -'}
+    product: {kind: code, required_from: draft, values: [business_card, sticker], rule: 'the first slice (K123)'}
+    variant_id: {kind: reference, required_from: submit, rule: 'a ready variant only (BCV-NNNN, SKV-NNNN); free parameters - HOLD until their own contract'}
+    run: {kind: integer, required_from: submit, rule: 'a positive integer, at most 1 000 000'}
+    quote_ref: {kind: object, required_from: submit, rule: see quote_ref_rule}
+    wanted_date: {kind: date_or_code, required_from: submit, values: [nearest], rule: 'a concrete date or nearest - «конкретної дати немає»'}
+    layout: {kind: code, required_from: submit, values: [ready, design, later]}
+
+quote_ref_rule:
+  # GPT blocker 1 and the analyst 19:49: what "fresh and own" means
+  shape: '{calculation_id: calc-<16 hex>, runs: [the runs of that calculation], run: the chosen one}'
+  own: the line's run is one of quote_ref.runs and the calculation was made for the line's variant_id (ready_variant)
+  fresh: >-
+    the calculator's calculation_id is the sha256 of the request (without request_id), the data revisions and the engine
+    commit (calculator_engine pricing_v1 cli._envelope). At submit the register asks the calculator over its socket
+    (K20 - never its data) with the same request {ready_variant: variant_id, runs: quote_ref.runs}; the same
+    calculation_id means the same data and engine - fresh; a different one means the prices may have changed - the line
+    is stale and goes back to the client with the new price (never silently accepted)
+  refused: a calculation_id of another variant, a run outside its runs, or an id the calculator does not reproduce
+
+payments:
+  # K574, variant A (the analyst 19:49): the form carries the agreement; the facts are the register's
+  in_the_form: payment_form and payment_terms only - no sums, no payers, no prices
+  in_the_register: >-
+    every payment is its own record (mark_paid, metadata.payments PAY-...-N): way, amount, payment_ref and the payer
+    (payer_ref - a counterparty card, K414; the hole the accounting line closes after Saturday). Several per order:
+    an advance by card and the rest in cash; two companies paying one invoice (variant (b), first). Separate invoices
+    per company (variant (a)) - a later step of the accounting line; until then such a case is HOLD to a person.
+  overpayment: never refused - the payment is always recorded; the sum of payments above the order sum gives the state «переплата» and a line to a person (refund or offset is a person's decision); a manual entry by staff above the balance needs a confirmation
+
+not_in_the_form:
+  - prices, sums and costs (the calculator, K482)
+  - names, phones, e-mails and bank details of people (the register, K117, K360)
+  - 1C statuses and items (the accounting, K363, K219)
+  - UI suggestions (100 pcs, nearest, later) - they live in the channel's settings; at submit the values are explicit (GPT item 7)
