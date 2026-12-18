@@ -1,4 +1,4 @@
-"""The order form revision 2 (K109; the GPT review of r1, the analyst's PASS-WITH-FIXES 18.12 19:49).
+"""The order form revision 2 (K109; the GPT review of r1, the analyst's PASS-WITH-FIXES 18.12).
 
 A closed schema with stages, a stable line id, a quote_ref that is the line's own, the payment terms
 of the accounting line, the mapping to the three sources on pinned copies. All packages here are
