@@ -262,3 +262,18 @@ def test_r1_is_unchanged() -> None:
     """r1 is never edited after the fact (K97, K340): its file still says revision 1, draft."""
     r1 = yaml.safe_load((FORMS / "order_form.yaml").read_text(encoding="utf-8"))
     assert r1["form_revision"] == 1 and r1["status"] == "draft"
+
+
+def test_reviewer_cases_of_the_validator() -> None:
+    """The review 2026-12-18: a business card line with a sticker variant is refused; a draft line
+    with a quote but no variant is refused, never a crash; freshness is asked for every line."""
+    assert check.reasons(changed(SUBMIT, "lines.0.variant_id", "SKV-0001"))
+    draft = changed(DRAFT, "lines.0.quote_ref", {"calculation_id": CALC, "runs": [100], "run": 100})
+    draft = changed(draft, "lines.0.run", 100)
+    assert any(
+        "without variant_id" in r for r in check.reasons(draft, recalculate=lambda v, r: CALC)
+    )
+    bad_first = changed(SUBMIT, "lines.0.quote_ref.run", 100)
+    asked = []
+    check.reasons(bad_first, recalculate=lambda v, r: asked.append(v) or CALC)
+    assert "SKV-0001" in asked  # a reason on line 1 does not skip the freshness of line 2

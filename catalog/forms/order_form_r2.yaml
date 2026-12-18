@@ -67,6 +67,15 @@ quote_ref_rule:
     calculation_id means the same data and engine - fresh; a different one means the prices may have changed - the line
     is stale and goes back to the client with the new price (never silently accepted)
   refused: a calculation_id of another variant, a run outside its runs, or an id the calculator does not reproduce
+  status: >-
+    OPEN - for the analyst (BP-Keeper's check on the real engine 2026-12-18 ~20:10): the same request twice gives the same
+    id; one extra request key (order_date) gives another id; the same request at the calculator mains ae15057 and e88851c
+    gives two ids with the same prices (300 and 900). So the rule above (A) makes every open quote stale at every
+    calculator release, even when no price changed. Options: (A) as written - stale at every release; (B) quote_ref also
+    carries the data revisions, fresh = the same data revisions now (an engine change is taken as price-neutral - a risk);
+    (C) the register keeps the quoted price in its own order record (never in the form, K482), and fresh = the calculator
+    gives the same price for {ready_variant, runs} now. Advice: (C) - it checks what matters to the client (the price)
+    and keeps the form priceless. The request shape for a form quote is fixed to {ready_variant, runs} either way.
 
 payments:
   # K574, variant A (the analyst 19:49): the form carries the agreement; the facts are the register's
